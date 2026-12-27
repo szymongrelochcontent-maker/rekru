@@ -5,8 +5,8 @@ import argparse, csv, datetime as dt, json, re, sys, unicodedata
 from urllib.parse import parse_qsl, urlencode, urlsplit
 
 STATUSY = ["Do zastanowienia", "CV przygotowane", "CV wysłane", "Odpowiedź", "In Progress",
-           "Oczekuje na decyzję", "Oferta złożona", "Odrzucone", "Rezygnacja"]
-ZAMKNIETE = {"Odrzucone", "Rezygnacja"}
+           "Oczekuje na decyzję", "Oferta złożona", "Zatrudnienie", "Odrzucone", "Rezygnacja"]
+ZAMKNIETE = {"Zatrudnienie", "Odrzucone", "Rezygnacja"}
 KOL = ["firma", "stanowisko", "status", "link", "widelki", "tryb", "sciezka", "zrodlo", "data_aplikacji",
        "ostatnia_zmiana", "kolejny_krok", "termin", "kontakt", "uwagi",
        "priorytet", "wygasa", "cv", "sprawdzono"]

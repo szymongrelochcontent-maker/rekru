@@ -5,6 +5,7 @@ description: This skill should be used when the user asks "co z moimi aplikacjam
 # Tracker
 Statusy: `references/statusy.md`. Źródło prawdy: arkusz (lub Notion, jeśli użytkownik wybrał).
 Starszy arkusz bez kolumn `priorytet`, `wygasa`, `cv`, `sprawdzono`: dopisz je na końcu nagłówka, istniejących nie ruszaj.
+Starszy arkusz bez statusu "Zatrudnienie" na liście rozwijanej: dopisz go do listy.
 ## Import
 Wyeksportuj dotychczasową bazę do CSV w folderze użytkownika, uruchom `tracker.py import stary.csv tracker.csv`, pokaż liczby, listę powtórek i nieczytelne daty (dwuznaczne, np. 03/04/2026, rozstrzyga użytkownik), zapisz po zgodzie. Źródła nie zmieniaj.
 ## Aktualizacja

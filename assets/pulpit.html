@@ -102,12 +102,12 @@ const plain=s=>String(s||'').toLowerCase().replace(/ł/g,'l').normalize('NFKD').
 const firm=s=>plain(s).replace(/\(.*?\)/g,' ').replace(/\b(sp\.? z o\.? ?o\.?|s\.a\.|gmbh|ltd|inc|poland|polska|group|sa)(?=\W|$)/g,' ').replace(/[^a-z0-9]/g,'');
 const ACT=[['wyslane','CV wysłane'],['odp','Odpowiedź'],['rozm','Rozmowy i zadania'],['czeka','Czeka na decyzję'],['oferta','Oferta złożona']];
 const POOL=[['plan','Do wysłania'],['cv','CV gotowe'],['dec','Do decyzji'],['kol','W kolejce'],['poza','Poza filtrem'],['nie','Nieaktualne']];
-const END=[['odrz','Odrzucone'],['rez','Rezygnacja']];
+const END=[['zat','Zatrudnienie'],['odrz','Odrzucone'],['rez','Rezygnacja']];
 const ARCH=['arch','Archiwum'],OLD=45;
 const NAME=Object.fromEntries([...ACT,...POOL,...END,ARCH]);
 const GROUP={akt:['Rekrutacje w toku',ACT],all:['Wszystko',[...ACT,...POOL,...END,ARCH]]};
-const ST={'CV wysłane':'wyslane','Odpowiedź':'odp','In Progress':'rozm','Oczekuje na decyzję':'czeka','Oferta złożona':'oferta','Odrzucone':'odrz','Rezygnacja':'rez'};
-const COL={wyslane:'#b9c8ff',odp:'#8fe0f0',rozm:'#ffd25e',czeka:'#e0c3ff',oferta:'#8ee6b0',plan:'#ff8263',cv:'#ffd25e',dec:'#8fa4ff',kol:'#b9c8ff',poza:'#c9cedd',nie:'#dcdfe8',odrz:'#d5d9e6',rez:'#d5d9e6',arch:'#d5d9e6'};
+const ST={'CV wysłane':'wyslane','Odpowiedź':'odp','In Progress':'rozm','Oczekuje na decyzję':'czeka','Oferta złożona':'oferta','Zatrudnienie':'zat','Odrzucone':'odrz','Rezygnacja':'rez'};
+const COL={wyslane:'#b9c8ff',odp:'#8fe0f0',rozm:'#ffd25e',czeka:'#e0c3ff',oferta:'#8ee6b0',plan:'#ff8263',cv:'#ffd25e',dec:'#8fa4ff',kol:'#b9c8ff',poza:'#c9cedd',nie:'#dcdfe8',zat:'#8ee6b0',odrz:'#d5d9e6',rez:'#d5d9e6',arch:'#d5d9e6'};
 const AV=['#ffb8a6','#ffd98a','#a9e8c4','#a5dcf5','#c2caff','#e6c4ff','#ffc0dc','#d8e59a'];
 const av=f=>{const w=String(f||'?').replace(/[^\p{L}\p{N} ]/gu,' ').trim().split(/\s+/),k=[...firm(f)].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7);
  const e=h('span',{className:'av',title:f||''},((w[0]?.[0]||'?')+(w[1]?.[0]||w[0]?.[1]||'')).toUpperCase());e.setAttribute('aria-hidden','true');e.style.background=AV[k%8];return e};
@@ -168,7 +168,7 @@ const ro=new ResizeObserver(trace);ro.observe($('road'));
 function chip(k,t,n,dot){const b=h('button',{className:'chip',type:'button',onclick:()=>pick(k)},dot?h('i'):null,t,h('b',{},String(n)));if(dot)b.firstChild.style.background=COL[k];b.setAttribute('aria-pressed',S.f===k);return b}
 function pool(){const L=POOL.map(([k,t])=>[k,t,cnt(k)]).filter(x=>x[2]),n=L.reduce((a,x)=>a+x[2],0);$('pt').textContent=pl(n,'zapisana oferta','zapisane oferty','zapisanych ofert');
  $('stack').replaceChildren(...L.map(([k,,c])=>{const i=h('i');i.style.cssText=`flex:${c} 1 0;background:${COL[k]}`;return i}));$('s2').replaceChildren(...L.map(([k,t,c])=>chip(k,t,c,1)));$('pool').hidden=!n}
-function due(){const o=[];for(const r of data.rows){if(['odrz','rez','nie','poza','arch'].includes(r.c))continue;
+function due(){const o=[];for(const r of data.rows){if(['zat','odrz','rez','nie','poza','arch'].includes(r.c))continue;
   for(const[d,w]of[[r.t,step(r)||'Termin'],[r.w,'Nabór się kończy']])if(d&&diff(d)>=0&&diff(d)<=14&&!(w==='Nabór się kończy'&&(r.c==='kol'||ACT.some(([k])=>k===r.c)||(r.t&&diff(r.t)===diff(d)))))o.push({r,d,w})}
  return o.sort((a,b)=>a.d-b.d)}
 function field(t,v,full){return v?h('div',{className:full?'full':''},h('h3',{},t),typeof v==='string'?h('p',{},v):v):null}

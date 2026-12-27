@@ -1,4 +1,4 @@
-# Asystent rekrutacji (0.6.0)
+# Asystent rekrutacji (0.6.1)
 Plugin dla Claude: od szukania ofert na portalach po followupy. **Nie zawiera żadnych danych kandydata** - profil, CV, oferty i tracker zostają w folderze i na kontach użytkownika.
 
 Skille: start, oferty, ocena, obserwowane, dokumenty, aplikowanie, tracker, followup, codzienne, feedback, pulpit.

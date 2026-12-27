@@ -10,8 +10,8 @@ from docx.oxml.ns import qn
 from docx.shared import Pt, RGBColor, Twips
 import biblioteka
 
-T = {"pl": ["PODSUMOWANIE", "KLUCZOWE OSIĄGNIĘCIA", "KOMPETENCJE I NARZĘDZIA", "DOŚWIADCZENIE ZAWODOWE", "Języki", "CV", "List motywacyjny"],
-     "en": ["SUMMARY", "KEY ACHIEVEMENTS", "SKILLS & TOOLS", "WORK EXPERIENCE", "Languages", "CV (EN)", "Cover letter (EN)"]}
+T = {"pl": ["PODSUMOWANIE", "KLUCZOWE OSIĄGNIĘCIA", "KOMPETENCJE I NARZĘDZIA", "DOŚWIADCZENIE ZAWODOWE", "Języki", "CV", "List motywacyjny", "WYKSZTAŁCENIE", "Kursy"],
+     "en": ["SUMMARY", "KEY ACHIEVEMENTS", "SKILLS & TOOLS", "WORK EXPERIENCE", "Languages", "CV (EN)", "Cover letter (EN)", "EDUCATION", "Courses"]}
 WIDTH = 10106  # A4 z marginesami 900, w DXA; nigdy procenty
 
 def numbers(text):
@@ -43,6 +43,11 @@ def validate(p, z):
         jobs = {f["id"] for f in p["fakty"]} - set(z.get("stanowiska_en", {}))
         if jobs or (path.get("kompetencje") and not z.get("kompetencje_en")) or (p.get("jezyki") and not z.get("jezyki_en")):
             sys.exit("CV po angielsku wymaga stanowiska_en, kompetencje_en i jezyki_en")
+        for k in ("wyksztalcenie", "kursy"):
+            if len(z.get(k + "_en", [])) != len(p.get(k, [])):
+                sys.exit(f"CV po angielsku wymaga {k}_en: tyle samo pozycji co w profilu")
+            if numbers(json.dumps(z.get(k + "_en", []), ensure_ascii=False)) - numbers(json.dumps(p.get(k, []), ensure_ascii=False)):
+                sys.exit(f"Tłumaczenie dodaje liczbę w {k}")
         path = {**path, "kompetencje": z.get("kompetencje_en", [])}
         points = {**points, **{i: {**points[i], **z["punkty_en"][i]} for i in chosen}}
     known = numbers(json.dumps([p["fakty"], p["sciezki"], p.get("jezyki", [])], ensure_ascii=False)) | set(map(str, z.get("liczby_z_ogloszenia", [])))
@@ -89,7 +94,7 @@ class Doc:
             c.paragraphs[0]._p.getparent().remove(c.paragraphs[0]._p)
         return cells
     def header(self, person, tagline, photo):
-        contact = "  |  ".join(x for x in (person.get("telefon"), person.get("email"), person.get("miasto"), person.get("linkedin")) if x)
+        contact = "  |  ".join(x for x in (person.get("telefon"), person.get("email"), person.get("miasto"), person.get("linkedin"), person.get("portfolio")) if x)
         if photo and os.path.exists(photo):
             left, right = self.table([7883, 2223])
             self.p(person["imie_nazwisko"], 22, bold=True, cell=left)
@@ -134,6 +139,15 @@ def cv_doc(p, z, points, path, chosen, lang):
         own = {x["id"] for x in f["punkty"]}
         for i in [i for i in chosen if i in own and i not in key]:
             d.p(points[i]["tekst"], lead=points[i].get("etykieta"), style="List Bullet")
+    edu, courses = ((z if lang == "en" else p).get(k + ("_en" if lang == "en" else ""), []) for k in ("wyksztalcenie", "kursy"))
+    if edu or courses:
+        d.bar(t[7])
+        for x in edu:
+            d.p(", ".join(v for v in (x.get("uczelnia"), x.get("kierunek"), x.get("okres")) if v), bold=True)
+            if x.get("opis"):
+                d.p(x["opis"])
+        if courses:
+            d.p(", ".join(courses), lead=t[8])
     if p.get("klauzula", {}).get(lang):
         d.p(p["klauzula"][lang], 8, italic=True, color="666666", align=A.CENTER)
     return d.d

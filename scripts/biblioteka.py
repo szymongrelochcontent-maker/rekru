@@ -12,7 +12,7 @@ MAX_PUNKTOW = 12  # tyle mieści się w CV na 2 strony; dłuższe i tak odrzuci 
 def fingerprint(p, path_id, base):
     """Zmiana faktów, ścieżki, kontaktu, wyglądu lub zdjęcia unieważnia gotowe CV."""
     path = next((s for s in p["sciezki"] if s["id"] == path_id), None)
-    data = [path] + [p.get(k) for k in ("imie_nazwisko", "email", "telefon", "miasto", "linkedin", "jezyki", "fakty",
+    data = [path] + [p.get(k) for k in ("imie_nazwisko", "email", "telefon", "miasto", "linkedin", "jezyki", "fakty", "portfolio", "wyksztalcenie", "kursy",
                                        "zawsze_eksponuj", "wyglad", "klauzula", "zdjecie")]
     h = hashlib.sha256(json.dumps(data, ensure_ascii=False, sort_keys=True).encode())
     photo = os.path.join(base, p.get("zdjecie") or "")

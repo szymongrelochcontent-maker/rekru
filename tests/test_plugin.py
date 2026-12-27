@@ -33,6 +33,8 @@ check("fokusy: najpierw termin, bez zamkniętych " + str(fo), fo == ["Gamma"])
 onb = {"name": "Jan Testowy", "email": "j@example.com", "roles": "CSM\nTeam Leader", "skip": "Obecna Firma", "stretch": "Nie", "days": "5", "tracker": "Google Sheets"}
 out = os.path.join(TMP, "p.json"); run("profil.py", "z-onboardingu", tmp("onb.json", onb), out); p = json.load(open(out))
 check("onboarding -> profil", p["role"] == ["CSM", "Team Leader"] and p["filtry"]["pomin_pracodawcow"] == ["Obecna Firma"] and p["filtry"]["stretch"] is False and p["zasady"]["followup_dni"] == 5)
+html = open(os.path.join(R, "assets/onboarding.html"), encoding="utf-8").read()
+check("języki w polu jednoliniowym rozdziela przecinek, nie nowa linia", "tagName==='INPUT'?', ':" in html)
 check("profil testowy poprawny", run("profil.py", "sprawdz", os.path.join(D, "profil.json")).returncode == 0)
 
 order = {"firma": "Alfa", "stanowisko": "Customer Success Manager", "data": "2026-12-23", "jezyk": "pl", "sciezka": "csm", "punkty": ["a2", "a3", "b1"],

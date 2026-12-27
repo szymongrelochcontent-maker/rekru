@@ -205,7 +205,7 @@ langs:['np. angielski B2, potem Enter',['polski ojczysty','angielski B2','angiel
 no:['Wpisz i naciśnij Enter',['praca tylko stacjonarna','cold calling','praca zmianowa','częste delegacje']]};
 const items=id=>$(id).value.split(/\n|,/).map(x=>x.trim()).filter(Boolean);
 const chip=(cls,text,label,fn)=>{const b=document.createElement('button');b.type='button';b.className=cls;b.textContent=text;b.setAttribute('aria-label',label);b.onclick=fn;return b};
-function setItems(id,list){$(id).value=[...new Set(list)].join('\n');touched=true;renderTags();summary();draft()}
+function setItems(id,list){$(id).value=[...new Set(list)].join($(id).tagName==='INPUT'?', ':'\n');touched=true;renderTags();summary();draft()}
 function addTyped(id){const i=$(id+'_in'),v=i.value.split(',').map(x=>x.trim()).filter(Boolean);if(!v.length)return;i.value='';setItems(id,[...items(id),...v])}
 function renderTags(){for(const id in TAGS){const have=items(id),low=have.map(x=>x.toLowerCase());
 $(id+'_c').replaceChildren(...have.map(t=>chip('chip',t+'  ×','Usuń: '+t,()=>setItems(id,items(id).filter(x=>x!==t)))));

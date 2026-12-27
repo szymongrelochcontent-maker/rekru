@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """profil.py z-onboardingu <onboarding.json> <profil.json> | sprawdz <profil.json> | migruj <profil.json>"""
-import json, os, shutil, sys
+import json, os, re, shutil, sys
 from szukaj import WZORY
 
 PORTALE = {"rocketjobs.pl": "Rocket Jobs", "justjoin.it": "Just Join IT", "olx.pl": "OLX", "strony firm": "Strony karier firm"}
@@ -33,7 +33,10 @@ def from_onboarding(o, old=None):
         w["slowa"] = [{"rola": x, "pl": [x], "en": []} for x in dict.fromkeys(p["role"] + lines(o["kw"]))]
     p["filtry"] = {"tryb": o.get("mode", ""), "miasto": o.get("city", ""), "min_stawka": o.get("salary", ""),
                    "umowa": o.get("contract", ""), "wykluczenia": lines(o.get("no")),
-                   "pomin_pracodawcow": lines(o.get("skip")), "stretch": o.get("stretch", "Tak") == "Tak"}
+                   "pomin_pracodawcow": list(dict.fromkeys(lines(o.get("employer")) + lines(o.get("skip")))), "stretch": o.get("stretch", "Tak") == "Tak"}
+    if "goal" in o or "cel" not in p:
+        p["cel"] = {"wybrane": [x.strip() for x in str(o.get("goal") or "").split(";") if x.strip()], "opis": o.get("goal_other", "")}
+    p["portfolio"] = o.get("portfolio") or p.get("portfolio", "")
     p["tracker"] = {"typ": "notion" if o.get("tracker") == "Notion" else "sheets", "id": p.get("tracker", {}).get("id", "")}
     p["zasady"] = {**p.get("zasady", {}), "followup_dni": int(o.get("days") or 7), "godzina": o.get("run", ""),
                    "aplikowanie": o.get("apply", ""), "fokusy": o.get("focus", "")}
@@ -43,13 +46,17 @@ def from_onboarding(o, old=None):
     p["folder_wybor"] = o.get("folder") or p.get("folder_wybor", "")
     p["pliki"] = {**p.get("pliki", {}), **{{"cv": "cv", "tpl": "szablon", "photo": "zdjecie"}.get(k, k): v
                   for k, v in (o.get("files") or {}).items()}}
-    for k, v in (("fakty", []), ("sciezki", []), ("zawsze_eksponuj", []), ("atuty_i_ryzyka", []),
+    for k, v in (("fakty", []), ("wyksztalcenie", []), ("kursy", []), ("sciezki", []), ("zawsze_eksponuj", []), ("atuty_i_ryzyka", []),
                  ("wyglad", {}), ("klauzula", {})):
         p.setdefault(k, v)
     return p
 
 def check(p):
     err = [f"brak pola: {k}" for k in ("imie_nazwisko", "email", "role", "fakty", "sciezki") if not p.get(k)]
+    if p.get("email") and not re.fullmatch(r"[^\s@]+@[^\s@]+\.[^\s@]{2,}", p["email"].strip()):
+        err.append("niepoprawny e-mail")
+    if p.get("imie_nazwisko") and len(p["imie_nazwisko"].split()) < 2:
+        err.append("imie_nazwisko: podaj imię i nazwisko")
     ids = [x.get("id") for f in p.get("fakty", []) for x in f.get("punkty", [])]
     if len(ids) != len(set(ids)) or not all(ids):
         err.append("punkty muszą mieć unikalne id")

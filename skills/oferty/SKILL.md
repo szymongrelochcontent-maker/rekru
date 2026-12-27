@@ -3,7 +3,7 @@ name: oferty
 description: This skill should be used when the user asks to "znajdź oferty", "przeszukaj portale" or "co nowego w ofertach".
 ---
 # Oferty
-Czytaj `profil.json` i `references/zasady.md`. Brak profilu: skill start.
+Czytaj `profil.json`, `references/zasady.md` i `references/cele.md` (cel zmienia `priorytet` i zakres ról). Brak profilu: skill start.
 Źródłem są portale, strony karier firm i wyszukiwarka. Alerty i newslettery z poczty nie są źródłem ofert.
 1. `szukaj.py profil.json --dzis RRRR-MM-DD` daje zapytania na dziś (ważne codziennie, reszta rotuje). Stary profil z `zrodla`: najpierw `profil.py migruj profil.json`. Jeśli role nie mają odmian PL i EN w `wyszukiwanie.slowa`, zaproponuj je i zapisz po zgodzie. Licz wszystkie wywołania; razem najwyżej `limit_wywolan`, a na czytanie i sprawdzanie zostaw 20.
 2. Dla każdego zapytania:

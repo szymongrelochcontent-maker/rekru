@@ -75,6 +75,15 @@ check("onboarding zachowuje narzędzia, folder i pliki", q["narzedzia"] == {"poc
 run("profil.py", "z-onboardingu", tmp("onb.json", onb), out2); q = json.load(open(out2))
 check("ponowny zapis bez tych pól ich nie kasuje", q["narzedzia"]["kalendarz"] == "Bez kalendarza" and q["pliki"]["cv"]["id"] == "1")
 
+g = dict(onb, goal="Przebranżowienie; Pilnie nowa praca (np. po restrukturyzacji)", goal_other="do UX", contract="UoP, UZ, Freelance", employer="Obecna Firma", skip="Inna", portfolio="https://example.com/p")
+out3 = os.path.join(TMP, "p3.json"); run("profil.py", "z-onboardingu", tmp("g.json", g), out3); q = json.load(open(out3))
+check("cel, forma rozliczenia, portfolio i obecny pracodawca w profilu", q["cel"] == {"wybrane": ["Przebranżowienie", "Pilnie nowa praca (np. po restrukturyzacji)"], "opis": "do UX"} and q["filtry"]["umowa"] == "UoP, UZ, Freelance" and q["filtry"]["pomin_pracodawcow"] == ["Obecna Firma", "Inna"] and q["portfolio"] == "https://example.com/p")
+cele = open(os.path.join(R, "references/cele.md"), encoding="utf-8").read(); import re
+goals = re.findall(r'name="gl" id="gl\d+" value="([^"]+)"', html)
+check("każdy cel z formularza ma zasady", len(goals) == 8 and all(f"| {x.split(' (')[0]} |" in cele for x in goals))
+bad = run("profil.py", "sprawdz", tmp("zle.json", {**json.load(open(os.path.join(D, "profil.json"), encoding="utf-8")), "email": "Testowy", "imie_nazwisko": "Jan"}), ok=False)
+check("błędny e-mail i samo imię zgłoszone", "niepoprawny e-mail" in bad.stdout and "imię i nazwisko" in bad.stdout)
+
 prof = os.path.join(D, "profil.json"); folder = os.path.join(TMP, "pliki")
 r = run("cv.py", prof, tmp("z.json", order), folder); print(r.stdout)
 files = sorted(os.listdir(os.path.join(folder, "Customer Success Manager-Alfa")))
@@ -83,6 +92,12 @@ en = dict(order, stanowiska_en={"f1": "Customer Specialist", "f2": "Consultant"}
           punkty_en={"a1": {"etykieta": "Portfolio", "tekst": "I manage 45 business clients"}, "a2": {"etykieta": "Onboarding", "tekst": "cut onboarding from 21 to 14 days"},
                      "a3": {"etykieta": "Knowledge base", "tekst": "wrote 30 help articles"}, "b1": {"etykieta": "Support", "tekst": "phone and email support"}})
 run("cv.py", prof, tmp("en.json", en), folder)
+import docx
+edu = {**json.load(open(prof, encoding="utf-8")), "wyksztalcenie": [{"uczelnia": "Uczelnia Przykładowa", "kierunek": "Zarządzanie", "okres": "2016 – 2019"}], "kursy": ["Kurs Wzorcowy"], "zdjecie": ""}
+run("cv.py", tmp("edu.json", edu), tmp("z2.json", dict(order, firma="Edu")), folder)
+ed_dir = os.path.join(folder, "Customer Success Manager-Edu"); txt = "\n".join(x.text for f in os.listdir(ed_dir) if f.endswith("CV.docx") for x in docx.Document(os.path.join(ed_dir, f)).paragraphs)
+check("CV zawiera wykształcenie i kursy", "Uczelnia Przykładowa, Zarządzanie, 2016 – 2019" in txt and "Kurs Wzorcowy" in txt)
+check("EN bez tłumaczenia wykształcenia odrzucone", run("cv.py", tmp("edu.json", edu), tmp("en2.json", en), folder, ok=False).returncode != 0)
 for name, bad in (("nowe id faktu", dict(order, punkty=["zzz"])), ("zmyślona liczba", dict(order, list=["Zwiększyłem retencję o 25%."])),
                   ("EN bez tłumaczenia", dict(order, jezyk="en"))):
     check("odrzuca: " + name, run("cv.py", prof, tmp("bad.json", bad), folder, ok=False).returncode != 0)

@@ -1,4 +1,4 @@
-# Asystent rekrutacji (1.0.0)
+# Asystent rekrutacji (1.1.0)
 Wtyczka do Claude, która prowadzi szukanie pracy: znajduje oferty, ocenia dopasowanie, przygotowuje CV i listy, pomaga aplikować, pilnuje statusów i followupów. Do tego pulpit z wszystkimi rekrutacjami na komputer i telefon.
 
 Nic nie wychodzi bez Twojej zgody. Twoje dane zostają w Twoim folderze i na Twoich kontach; w tym repozytorium nie ma niczyich danych.

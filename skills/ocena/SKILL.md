@@ -3,6 +3,8 @@ name: ocena
 description: This skill should be used when the user asks to "oceń ofertę", "czy warto aplikować", "matching", "strategia dla oferty" or before documents are prepared for any offer.
 ---
 # Ocena i strategia: trzy role po kolei
+Najpierw przeczytaj `references/cele.md` i zastosuj zasady dla `cel` z profilu.
+Oferta wymaga portfolio, a `portfolio` jest puste: najwyżej Do decyzji i powiedz to wprost.
 **Analityk.** Wypisz wymagania (konieczne / mile widziane), tryb, miejsce, widełki, typ umowy (🟢 stała, 🟡 czasowa, 🟠 niejasna), język ogłoszenia.
 **Rekruter.** Twarde filtry z profilu. Potem każde wymaganie: spełnia (id faktu) / częściowo / brak / niewiadome. Uczciwy werdykt: Aplikuj / Do decyzji / Odrzuć.
 - Praca w biurze poza miastem kandydata: Odrzuć. Hybryda poza miastem, nieznana stawka, krok wstecz względem obecnej roli: najwyżej Do decyzji.

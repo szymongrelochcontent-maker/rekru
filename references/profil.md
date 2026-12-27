@@ -1,6 +1,9 @@
 # profil.json (w folderze użytkownika, nie w pluginie)
 - imie_nazwisko, email, telefon, miasto, linkedin, jezyki[]
 - role[], filtry{tryb, miasto, min_stawka, umowa, wykluczenia[], pomin_pracodawcow[], stretch: true|false}
+- cel{wybrane[], opis}: po co kandydat szuka pracy; skutki w `cele.md`. portfolio (link)
+- filtry.umowa: jedna lub kilka form po przecinku (UoP, UZ, Freelance, B2B) albo "Bez znaczenia". Oferta przechodzi filtr, gdy dopuszcza choć jedną z nich.
+- wyksztalcenie[]: {uczelnia, kierunek, okres, opis}, kursy[]: nazwy. Trafiają do każdego CV.
 - sciezki[]: {id, nazwa, dla_jakich_rol, naglowek, podsumowanie, punkty_kluczowe[id], kompetencje[]}. Liczbę i nazwy ścieżek definiuje kandydat.
 - fakty[]: {id, firma, stanowisko, okres, punkty[]: {id, etykieta, tekst}}
 - zawsze_eksponuj[]: id punktów, które mają być w każdym CV

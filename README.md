@@ -1,8 +1,11 @@
-# Asystent rekrutacji (0.4.1)
+# Asystent rekrutacji (0.4.2)
 Plugin dla Claude: od szukania ofert na portalach po followupy. **Nie zawiera żadnych danych kandydata** - profil, CV, oferty i tracker zostają w folderze i na kontach użytkownika.
 
 Skille: start, oferty, ocena, obserwowane, dokumenty, aplikowanie, tracker, followup, codzienne, feedback.
 Potrzebne: Gmail, Kalendarz Google, Google Sheets (Notion opcjonalnie), przeglądarka, folder na pliki, Python z `python-docx` i `Pillow`, LibreOffice (PDF).
+
+## Instalacja
+Zawsze z tego repo, nie z pliku .zip, bo tylko wtedy działają aktualizacje. W Claude: Plugins > Add > Add marketplace > `szymongrelochcontent-maker/rekru`, dodaj "asystent-rekrutacji" i włącz "Sync automatically". Konto GitHub nie jest potrzebne. Szczegóły i Claude Code: `references/instalacja.md`.
 
 Start: "Skonfiguruj asystenta rekrutacji".
 

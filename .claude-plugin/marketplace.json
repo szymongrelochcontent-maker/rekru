@@ -1,0 +1,12 @@
+{
+  "name": "rekru",
+  "description": "Asystent rekrutacji dla Claude",
+  "owner": { "name": "szymongrelochcontent-maker" },
+  "plugins": [
+    {
+      "name": "asystent-rekrutacji",
+      "source": "./",
+      "description": "Od szukania ofert na portalach, przez ocenę, CV i listy, po tracker, followupy i kalendarz."
+    }
+  ]
+}

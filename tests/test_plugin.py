@@ -35,6 +35,8 @@ out = os.path.join(TMP, "p.json"); run("profil.py", "z-onboardingu", tmp("onb.js
 check("onboarding -> profil", p["role"] == ["CSM", "Team Leader"] and p["filtry"]["pomin_pracodawcow"] == ["Obecna Firma"] and p["filtry"]["stretch"] is False and p["zasady"]["followup_dni"] == 5)
 html = open(os.path.join(R, "assets/onboarding.html"), encoding="utf-8").read()
 check("języki w polu jednoliniowym rozdziela przecinek, nie nowa linia", "tagName==='INPUT'?', ':" in html)
+mk = json.load(open(os.path.join(R, ".claude-plugin/marketplace.json"), encoding="utf-8"))["plugins"][0]
+check("repo jest źródłem instalacji pluginu", mk["name"] == json.load(open(os.path.join(R, ".claude-plugin/plugin.json"), encoding="utf-8"))["name"] and mk["source"] == "./")
 check("profil testowy poprawny", run("profil.py", "sprawdz", os.path.join(D, "profil.json")).returncode == 0)
 
 order = {"firma": "Alfa", "stanowisko": "Customer Success Manager", "data": "2026-12-23", "jezyk": "pl", "sciezka": "csm", "punkty": ["a2", "a3", "b1"],

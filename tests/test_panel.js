@@ -2,9 +2,10 @@
 const M=require('./atrapa_google.js'),c=M.ctx,A=require('assert');const err=(f,r)=>{try{f()}catch(e){A.match(e.message,r);return}A.fail('brak błędu '+r)};
 c.uruchom();const ile=Object.keys(M.files).length;c.uruchom();A.equal(Object.keys(M.files).length,ile);A.equal(M.trig.length,1);
 const tyt=M.items.map(i=>i.t);A.equal(new Set(tyt).size,tyt.length,'powtórzone pytania');
+{const spr=()=>{const i=M.items.findIndex(x=>x.t==='Jaki styl CV do Ciebie pasuje?');A.deepEqual(M.items.slice(i-3,i).map(x=>x.t),['Klasyczny','Nowoczesny','Redakcyjny'].map(x=>'Układ CV: '+x));A(M.items.slice(i-3,i).every(x=>x.img>10000));A.equal(M.items.length,tyt.length)};spr();c.pokazUkladyCV();spr()}
 c.doGet({parameter:{}});A.match(M.props.adres,/exec$/);c.klientProbny();c.klientProbny();
 const L=()=>M.books[M.props.lista].getSheetByName('Klienci').r;const k=L()[1][8],l=L()[1][3];A.equal(l,M.props.adres+'?k='+k);const B=M.books[L()[1][4].match(/F\d{30}/)[0]];
-M.kto('');for(const f of['uruchom','adresy','klientProbny','wlaczPowiadomienia','wylaczPowiadomienia','powiadomKlientow','poFormularzu'])err(()=>c[f]({}),/Brak dost/);
+M.kto('');for(const f of['uruchom','pokazUkladyCV','adresy','klientProbny','wlaczPowiadomienia','wylaczPowiadomienia','powiadomKlientow','poFormularzu'])err(()=>c[f]({}),/Brak dost/);
 err(()=>c.panelDane('zle'),/nieprawid/);err(()=>c.panelDane('a'.repeat(64)),/nieaktywny/);
 let d=c.panelDane(k);A.deepEqual([d.wybor.length,d.zatwierdz.length,d.toku.length],[1,1,1]);A(!JSON.stringify(d).includes('uwagi'));
 const z=d.zatwierdz[0];err(()=>c.panelZatwierdz(k,'T-2',{1:'x'},z.wersja),/gwiazdk/);err(()=>c.panelZatwierdz(k,'T-1',{},z.wersja),/zmieniła/);

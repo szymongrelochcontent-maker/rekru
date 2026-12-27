@@ -275,6 +275,19 @@ function klientProbny() {
 }
 
 /* ---------- Formularz ---------- */
+/** Uruchom raz, jeśli formularz już istnieje: dodaje podglądy układów CV nad pytaniem o styl. Ponowne uruchomienie podmienia obrazki. */
+function pokazUkladyCV() { tylkoJa_(); wstawUklady_(FormApp.openById(PropertiesService.getScriptProperties().getProperty('formularz'))); }
+function wstawUklady_(f) {
+  if (typeof UKLADY_CV === 'undefined') { Logger.log('Brak pliku Uklady: formularz bez podglądów CV.'); return; }
+  const tytul = n => 'Układ CV: ' + n, nazwy = Object.keys(UKLADY_CV), pytanie = f.getItems().find(i => i.getTitle() === 'Jaki styl CV do Ciebie pasuje?');
+  if (!pytanie) throw new Error('W formularzu nie ma pytania o styl CV.');
+  f.getItems().filter(i => nazwy.some(n => i.getTitle() === tytul(n))).forEach(i => f.deleteItem(i));
+  nazwy.forEach(n => {
+    const o = f.addImageItem().setTitle(tytul(n)).setHelpText('Przykład. Osoba i firmy są zmyślone.').setWidth(600)
+      .setImage(Utilities.newBlob(Utilities.base64Decode(UKLADY_CV[n]), 'image/png', n + '.png'));
+    f.moveItem(o.getIndex(), f.getItems().find(i => i.getTitle() === 'Jaki styl CV do Ciebie pasuje?').getIndex());
+  });
+}
 function formularz_() {
   const f = FormApp.create('Opowiedz mi o swojej pracy');
   f.setDescription('Na tej podstawie przygotuję Twoje CV i zacznę szukać ofert. Pisz zwykłymi zdaniami, jak do znajomego. W telefonie możesz podyktować odpowiedzi mikrofonem na klawiaturze.')
@@ -307,6 +320,7 @@ function formularz_() {
   a('Co jeszcze powinienem wiedzieć?');
   s('Twoje dane', INFO_O_DANYCH); f.addCheckboxItem().setTitle('Potwierdzenia').setChoiceValues(['Znam informację o przetwarzaniu moich danych', 'Podane informacje są prawdziwe']).setRequired(true)
     .setValidation(FormApp.createCheckboxValidation().requireSelectExactly(2).setHelpText('Zaznacz oba potwierdzenia.').build());
+  wstawUklady_(f);
   try { f.setPublished(true); } catch (e) { Logger.log('Opublikuj formularz ręcznie przyciskiem Opublikuj.'); }
   return f;
 }

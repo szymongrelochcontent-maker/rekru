@@ -10,6 +10,8 @@ description: This skill should be used when the user says "aplikuj", "wyślij ap
 - Tuż przed przygotowaniem dokumentów sprawdź, czy oferta nadal jest aktualna.
 - Dokumenty przygotuj tylko na najbliższy dzień wysyłki, nie na cały plan.
 - Pokaż dzisiejszą porcję i jedno zdanie o reszcie. Użytkownik może zmienić kolejność lub limit.
+## Aplikuj teraz
+Przycisk w pulpicie otwiera czat z poleceniem dla jednej zaplanowanej oferty. Zajmij się nią od razu, bez czekania na jej `termin`: sprawdź, czy jest aktualna i niewysłana, przygotuj brakujące pliki (skill dokumenty) i przejdź do Wysłania. To przyspiesza kolejność, ale nie jest zgodą na wysłanie: pkt 5 obowiązuje.
 ## Wysłanie
 1. Tylko dla oferty z gotowymi plikami. Sprawdź w arkuszu i poczcie, czy nie była już wysłana.
 2. Wypełnij formularz w przeglądarce. Pól opcjonalnych typu "napisz coś o sobie" nie zostawiaj pustych.

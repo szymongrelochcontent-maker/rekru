@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pulpit rekrutacji</title>
-<meta name="claude:search" content="Pulpit rekrutacji: dashboard kandydata czytany na żywo z arkusza Google. Pokazuje, na jakim etapie są rekrutacje, najbliższe terminy, zapisane oferty oraz szczegóły każdej aplikacji. Etapy są narysowane jako droga ze stacjami na niebieskim tle. Można go zainstalować jako aplikację na komputerze.">
+<meta name="claude:search" content="Pulpit rekrutacji: dashboard kandydata czytany na żywo z arkusza Google. Pokazuje, na jakim etapie są rekrutacje, najbliższe terminy, zapisane oferty oraz szczegóły każdej aplikacji. Etapy są narysowane jako droga ze stacjami na niebieskim tle. Status zmienia się na liście, a zapis trafia do arkusza. Można go zainstalować jako aplikację na komputerze.">
 <link href="https://fonts.googleapis.com/css2?family=Gabarito:wght@600;700&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#10131f);--ink:light-dark(#161a33,#eef0fb);--mute:light-dark(#555c7a,#a6adc9);--card:light-dark(#eef2ff,#1b2033);--line:light-dark(#dde2f4,#2c334d);--blue:light-dark(#2b45d4,#2236a8);--link:light-dark(#2b45d4,#a9b6ff);--coral:#ff8263;--sun:#ffd25e;--on:#161a33}
@@ -61,16 +61,16 @@ label{font-weight:600;font-size:14px;display:block}label input{width:100%;margin
 @media(max-width:760px){#cfg form{grid-template-columns:1fr}}
 </style>
 <section id="cfg" hidden><div class="w"><h2>Podłączone arkusze</h2>
-<p class="mute" style="margin-top:6px">Pulpit tylko czyta. Statusy zmienia asystent albo Ty, w arkuszu.</p>
+<p class="mute" style="margin-top:6px">Pulpit czyta arkusz i zapisuje w nim tylko statusy, które zmienisz na liście.</p>
 <div id="cfgl"></div>
 <form id="add"><label for="nm">Kandydat<input id="nm" autocomplete="off" required></label><label for="ln">Link do arkusza Google<input id="ln" autocomplete="off" required placeholder="https://docs.google.com/spreadsheets/d/…"></label><button class="btn main">Dodaj arkusz</button></form>
 <p class="msg" id="cfgm" role="status"></p></div></section>
 
 <style>
 .dl{padding-block:36px 8px}#dll{list-style:none;margin:16px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:14px}
-#dll li{display:grid}#dll button{display:grid;grid-template-columns:62px 1fr;gap:2px 14px;align-content:start;border:0;border-radius:22px;background:var(--card);padding:16px;text-align:left;transition:transform .2s}
-#dll button:hover{transform:translateY(-3px)}#dll time{grid-row:1/4;display:grid;justify-items:center;align-content:center;gap:2px;background:var(--bg);border-radius:16px;min-height:74px;font-size:13px;font-weight:600}
-#dll .num{font-size:30px;font-weight:700}#dll .soon{background:var(--coral);color:var(--on)}#dll .soon time{background:#fff;color:var(--on)}#dll .soon .mute{color:var(--on)}#dll strong{font-size:17px;line-height:1.25}
+#dll li{display:flex;flex-direction:column;border-radius:22px;background:var(--card);transition:transform .2s}#dll li:hover{transform:translateY(-3px)}#dll li.soon{background:var(--coral);color:var(--on)}#dll .go{margin:0 16px 16px}#dll button{flex:1;display:grid;grid-template-columns:62px 1fr;gap:2px 14px;align-content:start;border:0;border-radius:22px;background:none;padding:16px;text-align:left}
+.go{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 18px;border-radius:14px;background:var(--blue);color:#fff;font-weight:700;text-decoration:none}.go:hover{text-decoration:underline}.soon .go{background:var(--on)}summary .go{margin-top:6px}#dll time{grid-row:1/4;display:grid;justify-items:center;align-content:center;gap:2px;background:var(--bg);border-radius:16px;min-height:74px;font-size:13px;font-weight:600}
+#dll .num{font-size:30px;font-weight:700}#dll .soon time{background:#fff;color:var(--on)}#dll .soon .mute{color:var(--on)}#dll strong{font-size:17px;line-height:1.25}
 .pool{padding-block:34px 8px}.stack{display:flex;gap:4px;height:30px;margin:16px 0 14px}.stack i{border-radius:9px;min-width:9px}
 #s2{display:flex;flex-wrap:wrap;gap:8px}.chip{display:flex;align-items:center;gap:8px;min-height:44px;padding:6px 16px;border:1.5px solid var(--line);border-radius:99px;background:var(--bg);font-weight:500}
 .chip:hover{background:var(--card)}.chip[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}.chip i{width:14px;height:14px;border-radius:50%}
@@ -83,16 +83,18 @@ label{font-weight:600;font-size:14px;display:block}label input{width:100%;margin
 #rows{display:grid;gap:8px}details{border-radius:20px;background:var(--card)}
 summary{display:grid;grid-template-columns:40px 2fr 170px 2fr 110px;gap:14px;padding:12px 16px;cursor:pointer;list-style:none;align-items:center;border-radius:20px}
 summary::-webkit-details-marker{display:none}summary:hover strong{color:var(--link)}summary strong{display:block;font-size:17px;line-height:1.25}
-.step{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.pill{justify-self:start;border-radius:99px;padding:4px 12px;font-size:14px;font-weight:600;color:#161a33}.r{text-align:right}.r.soon{font-weight:700;color:light-dark(#b8321a,#ff9b82)}
+.step{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.pill{justify-self:start;border-radius:99px;padding:4px 12px;font-size:14px;font-weight:600;color:#161a33}.pill{border:0;min-height:40px;max-width:100%;cursor:pointer;padding:4px 10px}.pill option{background:#fff;color:#161a33}.pill:disabled{opacity:.6}
+#toast{position:fixed;inset:auto 16px 20px;margin:auto;width:fit-content;max-width:calc(100% - 32px);display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;background:var(--ink);color:var(--bg);border-radius:18px;padding:12px 18px;font-weight:600;z-index:9;box-shadow:0 10px 30px rgb(0 0 0/.3)}#toast .btn{background:var(--sun);color:var(--on);border-color:transparent}
+.r{text-align:right}.r.soon{font-weight:700;color:light-dark(#b8321a,#ff9b82)}
 .d{padding:8px 20px 24px 70px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:18px 32px}
 .d>div{overflow-wrap:anywhere}.d h3{font:600 14px Figtree,sans-serif;color:var(--mute);margin:0 0 2px}.d .full{grid-column:1/-1}.d p{white-space:pre-line;max-width:75ch}
-@media(max-width:860px){summary{grid-template-columns:40px 1fr auto;gap:6px 12px}summary .pill,summary .step{grid-column:2/-1}summary .r{grid-column:3;grid-row:1}.d{padding-left:20px}}
+@media(max-width:860px){summary{grid-template-columns:40px 1fr auto;gap:6px 12px}summary .pill,summary>:nth-child(4){grid-column:2/-1}summary .r{grid-column:3;grid-row:1}.d{padding-left:20px}}
 </style>
-<section class="w ls" id="ls" hidden><h2 id="lt"></h2><div id="tabs"></div><p class="mute" id="an" style="margin-top:12px" hidden>Bez zmian od ponad 45 dni. Status w arkuszu zostaje, a wpis wróci sam, gdy coś się w nim zmieni.</p>
+<section class="w ls" id="ls" hidden><h2 id="lt"></h2><div id="tabs"></div><p class="mute" id="an" style="margin-top:12px" hidden>Bez zmian od ponad 45 dni. Status w arkuszu zostaje, a wpis wróci sam, gdy coś się w nim zmieni, także gdy zmienisz status tutaj.</p>
 <div class="tools"><input id="q" type="search" placeholder="Szukaj firmy, stanowiska, notatki" aria-label="Szukaj">
 <select id="path" aria-label="Ścieżka"></select>
 <select id="sort" aria-label="Kolejność"><option value="new">Ostatnio zmienione</option><option value="due">Najbliższy termin</option><option value="old">Najdłuższa cisza</option><option value="az">Firma A-Z</option></select></div>
-<div id="rows"></div><button class="btn" id="more" type="button" style="margin-top:16px" hidden></button></section>
+<div id="rows"></div><div id="toast" role="status" hidden></div><button class="btn" id="more" type="button" style="margin-top:16px" hidden></button></section>
 
 <script>
 {
@@ -111,6 +113,7 @@ const COL={wyslane:'#b9c8ff',odp:'#8fe0f0',rozm:'#ffd25e',czeka:'#e0c3ff',oferta
 const AV=['#ffb8a6','#ffd98a','#a9e8c4','#a5dcf5','#c2caff','#e6c4ff','#ffc0dc','#d8e59a'];
 const av=f=>{const w=String(f||'?').replace(/[^\p{L}\p{N} ]/gu,' ').trim().split(/\s+/),k=[...firm(f)].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7);
  const e=h('span',{className:'av',title:f||''},((w[0]?.[0]||'?')+(w[1]?.[0]||w[0]?.[1]||'')).toUpperCase());e.setAttribute('aria-hidden','true');e.style.background=AV[k%8];return e};
+const LAB=[['Do zastanowienia','Do zastanowienia'],['CV przygotowane','CV gotowe'],['CV wysłane','CV wysłane'],['Odpowiedź','Odpowiedź'],['In Progress','Rozmowy i zadania'],['Oczekuje na decyzję','Czeka na decyzję'],['Oferta złożona','Oferta złożona'],['Zatrudnienie','Zatrudnienie'],['Odrzucone','Odrzucone'],['Rezygnacja','Rezygnacja']];
 const step=r=>String(r.kolejny_krok||'').replace(/^(JA|FIRMA):\s*/,'');
 function cat(r){if(ST[r.status])return ST[r.status];const s=step(r);
  if(s==='Nieaktualna'||/^brak\b.*(wygas|nieaktywn)/i.test(s))return'nie';if(s==='Poza filtrem')return'poza';if(s==='Aplikuj (plan)')return'plan';
@@ -135,7 +138,7 @@ async function grid(id,tab){const out=[];for(let a=1;;a+=CH){let p;
  if(typeof p==='string'){try{p=JSON.parse(p)}catch(e){throw{code:'shape'}}}
  const v=p?.values??p?.content?.values??[];out.push(...v);if(v.length<CH)break}
  const[k=[],...rows]=out,keys=k.map(x=>plain(x).replace(/ /g,'_'));
- return{keys,rows:rows.filter(r=>r.some(x=>x!=='')).map(r=>Object.fromEntries(keys.map((x,i)=>[x,String(r[i]??'').trim()])))}}
+ return{keys,rows:rows.map((r,n)=>({r,n:n+2})).filter(x=>x.r.some(v=>v!=='')).map(({r,n})=>({...Object.fromEntries(keys.map((x,i)=>[x,String(r[i]??'').trim()])),nr:n}))}}
 const ERR={needs_reauth:'Połączenie z Google Sheets wygasło. Połącz je ponownie na stronie Plugins w Claude.',server_not_connected:'Google Sheets nie jest podłączone. Podłącz je na stronie Plugins w Claude i kliknij „Odśwież”.',
  not_in_manifest:'Pulpit nie ma zgody na czytanie Google Sheets. Kliknij „Odśwież” i zezwól.',approval_required:'Odczyt arkusza wymaga Twojej zgody. Kliknij „Odśwież” i zezwól.',consent_required:'Odczyt arkusza wymaga Twojej zgody. Kliknij „Odśwież” i zezwól.',
  selection_required:'Masz kilka połączeń Google Sheets. Kliknij „Odśwież” i wybierz jedno.',blocked_by_policy:'Odczyt Google Sheets jest wyłączony dla tego konta.',response_too_large:'Arkusz ma zbyt długie notatki, żeby go wczytać w całości.',
@@ -143,15 +146,35 @@ const ERR={needs_reauth:'Połączenie z Google Sheets wygasło. Połącz je pono
 const DROP=['needs_reauth','server_not_connected','not_in_manifest','approval_required','consent_required','blocked_by_policy','selection_required'];
 function say(t,bad){$('msg').textContent=t||'';$('msg').hidden=!t;$('msg').className='msg'+(bad?' bad':'')}
 const cur=()=>trk.find(t=>t.id===S.sel)||trk[0];
-async function load(){const t=cur();if(!t||!mcp||busy)return;busy=true;$('refresh').disabled=true;if(!data)say('Czytam arkusz…');
+function derive(r){r.c=cat(r);r.t=date(r.termin);r.z=date(r.ostatnia_zmiana)||date(r.data_aplikacji);r.w=date(r.wygasa);r.o=r.c;const last=Math.max(...[r.z,r.t,r.w].filter(Boolean));if(!END.some(([k])=>k===r.c)&&last>0&&-diff(new Date(last))>OLD)r.c='arch';
+ r.k=firm(r.firma)+'|'+plain(r.stanowisko);r.s=plain(Object.values(r).filter(x=>typeof x==='string').join(' '))}
+let ver=0,saving=false;
+async function load(){const t=cur(),v0=ver;if(!t||!mcp||busy||saving)return;busy=true;$('refresh').disabled=true;if(!data)say('Czytam arkusz…');
  try{const a=await grid(t.arkusz,'Aplikacje');if(!a.keys.includes('firma')||!a.keys.includes('status'))throw{code:'nohead'};
   const miss=[],opt=async n=>{try{return(await grid(t.arkusz,n)).rows}catch(e){miss.push(n);return[]}};
   const roz=await opt('Rozmowy'),kon=await opt('Kontakty'),dok=await opt('Dokumenty');
-  if(cur()!==t)return;
-  a.rows.forEach((r,i)=>{r.i=i;r.c=cat(r);r.t=date(r.termin);r.z=date(r.ostatnia_zmiana)||date(r.data_aplikacji);r.w=date(r.wygasa);r.o=r.c;const last=Math.max(...[r.z,r.t,r.w].filter(Boolean));if(!END.some(([k])=>k===r.c)&&last>0&&-diff(new Date(last))>OLD)r.c='arch';r.k=firm(r.firma)+'|'+plain(r.stanowisko);r.s=plain(Object.values(r).filter(x=>typeof x==='string').join(' '))});
-  data={rows:a.rows,roz,kon,dok};stamp=new Date();say(miss.length?'Nie udało się wczytać kart: '+miss.join(', ')+'. Reszta jest aktualna.':'',miss.length)}
+  if(cur()!==t||ver!==v0)return;
+  a.rows.forEach((r,i)=>{r.i=i;derive(r)});
+  data={keys:a.keys,rows:a.rows,roz,kon,dok};stamp=new Date();say(miss.length?'Nie udało się wczytać kart: '+miss.join(', ')+'. Reszta jest aktualna.':'',miss.length)}
  catch(e){if(DROP.includes(e.code))data=null;say((ERR[e.code]||'Nie udało się wczytać arkusza. Spróbuj odświeżyć za chwilę.')+(data?' Widzisz poprzednie dane.':''),true)}
- finally{busy=false;$('refresh').disabled=false;draw();if(cur()!==t)load()}}
+ finally{busy=false;$('refresh').disabled=false;draw();if(cur()!==t||ver!==v0)load()}}
+const col=i=>String.fromCharCode(65+i),iso=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+let tt=0;function toast(t,undo){clearTimeout(tt);$('toast').replaceChildren(t,...(undo?[h('button',{className:'btn',type:'button',onclick:undo},'Cofnij')]:[]));$('toast').hidden=false;tt=setTimeout(()=>$('toast').hidden=true,undo?15000:8000)}
+// Zapis jednego wiersza jednym wywołaniem; null zostawia komórkę bez zmian.
+async function save(r,ch,undo){const t=cur();if(saving||!t)return;saving=true;ver++;list();toast('Zapisuję…');let ok=false,sent=false;
+ try{const K=data.keys,rng=`Aplikacje!A${r.nr}:${col(K.length-1)}${r.nr}`;
+  let p=(await mcp.callTool(SRV,'get_values',{spreadsheetId:t.arkusz,range:rng},{cache:{refresh:true}})).payload;if(typeof p==='string')p=JSON.parse(p);
+  const now=(p?.values??p?.content?.values??[])[0]||[],at=k=>String(now[K.indexOf(k)]??'').trim();
+  if(['firma','stanowisko','status'].some(k=>K.includes(k)&&at(k)!==(r[k]||'')))throw{code:'moved'};
+  ch=Object.fromEntries(Object.entries(ch).filter(([k])=>K.includes(k)));const old=Object.fromEntries(Object.keys(ch).map(k=>[k,at(k)]));
+  sent=true;await mcp.callTool(SRV,'update_values',{spreadsheetId:t.arkusz,range:rng,values:[K.map(k=>k in ch?ch[k]:null)]},{cache:false});
+  Object.assign(r,ch);derive(r);ok=true;const l=LAB.find(x=>x[0]===r.status)?.[1]||r.status;
+  toast(undo?`${r.firma}: przywrócono „${l}”.`:`${r.firma}: „${l}” zapisane w arkuszu.`,undo?null:()=>save(r,old,true))}
+ catch(e){toast(e.code==='moved'?'Ten wiersz zmienił się w arkuszu. Wczytuję go na nowo, wybierz status jeszcze raz.':['not_in_manifest','approval_required','consent_required'].includes(e.code)?'Nie zapisano: pulpit potrzebuje zgody na zapis w Google Sheets. Wybierz status jeszcze raz i zezwól.':e.code==='blocked_by_policy'?'Nie zapisano: zapis w Google Sheets jest wyłączony dla tego konta.':ERR[e.code]&&e.code!=='tool_error'?'Nie zapisano. '+ERR[e.code]:sent?'Nie wiem, czy status się zapisał. Wczytuję arkusz, sprawdź go za chwilę.':'Nie zapisano. Spróbuj jeszcze raz za chwilę.')}
+ finally{saving=false;ver++;draw();if(!ok)load()}}
+function setStatus(r,s){if(s===r.status)return;const ch={status:s,ostatnia_zmiana:iso()};
+ if(s==='CV wysłane'&&POOL.some(([k])=>k===r.o)){ch.kolejny_krok='FIRMA: czekamy na odpowiedź';ch.termin='';if(!r.data_aplikacji)ch.data_aplikacji=iso()}
+ save(r,ch)}
 
 const inF=(r,f)=>GROUP[f]?GROUP[f][1].some(([k])=>k===r.c):r.c===f;
 const cnt=k=>data.rows.filter(r=>r.c===k).length;
@@ -160,7 +183,7 @@ function road(){const first=!$('road').children.length,NS='http://www.w3.org/200
  for(const c of['r1','r2']){const p=document.createElementNS(NS,'path');p.setAttribute('class',c);g.append(p)}
  $('road').replaceChildren(g,...ACT.map(([k,t],i)=>{const a=data.rows.filter(r=>r.c===k).sort((x,y)=>(y.z||0)-(x.z||0)),b=h('button',{className:'st'+(a.length?'':' zero')+(i===4?' last':''),type:'button',onclick:()=>pick(S.f===k?'akt':k)},h('span',{className:'num'},String(a.length)),h('strong',{},t));
   if(a.length)b.append(h('span',{className:'avs'},...a.slice(0,a.length>5?4:5).map(r=>av(r.firma)),a.length>5?h('span',{className:'av more'},'+'+(a.length-4)):null));b.setAttribute('aria-pressed',S.f===k);return b}));
- trace();if(first)setTimeout(()=>$('road').classList.remove('first'),1600)}
+ trace();if(!first)$('road').classList.remove('first');else setTimeout(()=>$('road').classList.remove('first'),1600)}
 function trace(){const o=$('road'),B=o.getBoundingClientRect(),P=[...o.querySelectorAll('.num')].map(e=>{let x=e.offsetWidth/2,y=x;for(let n=e;n&&n!==o;n=n.offsetParent){x+=n.offsetLeft;y+=n.offsetTop}return[x,y]});if(!P.length||!B.width)return;
  const wide=P[4][0]-P[0][0]>50;let d=`M${P[0]}`;for(let i=1;i<P.length;i++){const[a,b]=P[i-1],[x,y]=P[i],m=(a+x)/2,v=(b+y)/2;d+=wide?`C${m},${b} ${m},${y} ${x},${y}`:`C${a},${v} ${x},${v} ${x},${y}`}
  o.querySelectorAll('path').forEach(p=>p.setAttribute('d',d))}
@@ -179,9 +202,13 @@ function body(r){const f=firm(r.firma),mine=x=>firm(x.firma)===f,link=/^https:\/
   field('Osoby w firmie',lst(data.kon.filter(mine),x=>j(x.osoba,x.rola,x.email)+(x.uwagi?': '+x.uwagi:''))),
   field('Rozmowy z firmą',lst(data.roz.filter(mine),x=>j(dt(x.data),x.etap,x.z_kim,x.wynik)+(x.notatki?': '+x.notatki:''))),
   field('Dokumenty',lst(data.dok.filter(x=>mine(x)&&plain(x.stanowisko)===plain(r.stanowisko)),x=>j(x.rodzaj,x.jezyk,dt(x.data))+(x.folder?'\n'+x.folder:''))))}
-const pill=c=>{const e=h('span',{className:'pill'},NAME[c]);e.style.background=COL[c];return e};
+const pill=r=>{const L=LAB.some(([v])=>v===r.status)?LAB:[[r.status,r.status||'Brak statusu'],...LAB],e=h('select',{className:'pill',disabled:saving,onclick:x=>x.stopPropagation(),onkeydown:x=>x.stopPropagation(),onchange:x=>setStatus(r,x.target.value)},...L.map(([v,t])=>h('option',{value:v},v===r.status&&v!=='Zatrudnienie'?NAME[r.o]||t:t)));e.value=r.status;e.setAttribute('aria-label','Status: '+r.firma);e.style.background=COL[r.o];return e};
+const cut=(s,n)=>String(s||'').replace(/\s+/g,' ').slice(0,n);
+function go(r){if(r.c!=='plan')return null;const u=/^https:\/\//.test(r.link||'')?' Ogłoszenie: '+cut(r.link,400):'';
+ const p=`Aplikuj teraz na zaplanowaną ofertę: ${cut(r.stanowisko,120)}, ${cut(r.firma,80)}.${u} Najpierw sprawdź, czy jest aktualna i czy nie została już wysłana. Potem dobierz lub przygotuj CV, wypełnij formularz i pokaż mi wszystko przed wysłaniem.`;
+ const a=h('a',{className:'go',href:'https://claude.ai/new?q='+encodeURIComponent(p),target:'_blank',rel:'noopener',onclick:e=>{e.stopPropagation();navigator.clipboard?.writeText(p).then(()=>toast('Otwieram czat z gotowym poleceniem. Gdyby pole było puste, wklej je: masz je w schowku.')).catch(()=>toast('Otwieram czat z gotowym poleceniem.'))}},'Aplikuj teraz');a.setAttribute('aria-label',`Aplikuj teraz: ${r.firma}, ${r.stanowisko}`);return a}
 function row(r){const id=r.k+r.i,q=r.z?-diff(r.z):0,live=ACT.some(([k])=>k===r.o),fut=r.t&&diff(r.t)>=0;
- const d=h('details',{},h('summary',{},av(r.firma),h('span',{},h('strong',{},r.firma||'Bez nazwy'),r.stanowisko),pill(r.o),h('span',{className:'small step'},step(r)),
+ const d=h('details',{},h('summary',{},av(r.firma),h('span',{},h('strong',{},r.firma||'Bez nazwy'),r.stanowisko),pill(r),h('span',{className:'small'},h('span',{className:'step'},r.c==='plan'?'Zaplanowana wysyłka':step(r)),go(r)),
   h('span',{className:'small r'+(fut&&diff(r.t)<2?' soon':'')},fut?near(r.t):live&&q>6?'cisza '+pl(q,'dzień','dni','dni'):r.z?show(r.z):'')));
  d.dataset.id=id;d.ontoggle=()=>{if(d.open&&!d.children[1])d.append(body(r));S.open=S.open.filter(x=>x!==id);if(d.open)S.open.push(id)};if(S.open.includes(id))d.open=true;return d}
 function list(){const q=plain(S.q),T=x=>x?+x:0;let a=data.rows.filter(r=>inF(r,S.f)&&(!S.path||r.sciezka===S.path)&&(!q||r.s.includes(q)));
@@ -198,7 +225,7 @@ function draw(){const t=cur();$('who').hidden=trk.length<2;$('who').replaceChild
  const act=data.rows.filter(r=>inF(r,'akt')),D=due(),wk=D.filter(x=>diff(x.d)<=7).length,dec=data.rows.filter(r=>r.c==='dec').length;
  $('n').textContent=pl(act.length,'rekrutacja','rekrutacje','rekrutacji')+' w toku';$('lead').textContent=`W ciągu 7 dni masz ${pl(wk,'termin','terminy','terminów')}. Na Twoją decyzję czeka ${pl(dec,'oferta','oferty','ofert')}.`;
  road();pool();
- $('dll').replaceChildren(...D.slice(0,8).map(({r,d,w})=>h('li',{},h('button',{type:'button',className:diff(d)<2?'soon':'',onclick:()=>{S.f='all';S.q=r.firma;S.path='';$('q').value=r.firma;S.open=[r.k+r.i];draw();$('ls').scrollIntoView({block:'start'})}},h('time',{},h('span',{},diff(d)<2?near(new Date(d.getFullYear(),d.getMonth(),d.getDate())):d.toLocaleDateString('pl-PL',{weekday:'short'})),h('span',{className:'num'},String(d.getDate())),h('span',{},d.hour?d.toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'}):d.toLocaleDateString('pl-PL',{month:'short'}))),h('strong',{},r.firma),h('span',{className:'small'},r.stanowisko),h('span',{className:'small mute step'},w==='Aplikuj (plan)'?'Wyślij aplikację':w)))));
+ $('dll').replaceChildren(...D.slice(0,8).map(({r,d,w})=>h('li',{className:diff(d)<2?'soon':''},h('button',{type:'button',onclick:()=>{S.f='all';S.q=r.firma;S.path='';$('q').value=r.firma;S.open=[r.k+r.i];draw();$('ls').scrollIntoView({block:'start'})}},h('time',{},h('span',{},diff(d)<2?near(new Date(d.getFullYear(),d.getMonth(),d.getDate())):d.toLocaleDateString('pl-PL',{weekday:'short'})),h('span',{className:'num'},String(d.getDate())),h('span',{},d.hour?d.toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'}):d.toLocaleDateString('pl-PL',{month:'short'}))),h('strong',{},r.firma),h('span',{className:'small'},r.stanowisko),h('span',{className:'small mute step'},w==='Aplikuj (plan)'?'Zaplanowana wysyłka':w)),go(r))));
  $('dln').textContent=D.length?D.length>8?'Kolejne: '+(D.length-8)+'. Zobaczysz je na liście po wybraniu „Najbliższy termin”.':'':'Brak terminów w najbliższych dwóch tygodniach.';
  const ps=[...new Set(data.rows.map(r=>r.sciezka).filter(Boolean))].sort();if(S.path&&!ps.includes(S.path))S.path='';
  $('path').replaceChildren(h('option',{value:''},'Wszystkie ścieżki'),...ps.map(p=>h('option',{value:p},p)));$('path').value=S.path;$('path').hidden=!ps.length;$('sort').value=S.sort;list();

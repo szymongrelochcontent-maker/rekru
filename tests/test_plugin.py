@@ -103,6 +103,29 @@ for name, bad in (("nowe id faktu", dict(order, punkty=["zzz"])), ("zmyślona li
     check("odrzuca: " + name, run("cv.py", prof, tmp("bad.json", bad), folder, ok=False).returncode != 0)
 check("brak danych testowego kandydata poza tests/", all(h.startswith("tests") or h == "assets/onboarding.html" for h in [l.split(":")[0] for l in run("prywatnosc.py", prof, R, ok=False).stdout.splitlines()]))
 
+# układy CV
+import re as _re, subprocess as _sp
+from docx import Document as _D
+if True:  # osobny blok: nie nadpisuje danych dalszych testów
+    r = run("cv.py", prof, tmp("z3.json", order), folder, "--propozycje")
+    made = sorted(os.listdir(os.path.join(folder, "propozycje-cv")))
+    check("propozycje: trzy układy", len([x for x in made if x.endswith(".docx")]) == 3)
+    check("propozycje nie trafiają do biblioteki", not os.path.exists(os.path.join(folder, "biblioteka.json")))
+    bad = json.load(open(prof, encoding="utf-8")); bad["wyglad"] = {**bad.get("wyglad", {}), "uklad": "kosmiczny"}
+    check("nieznany układ odrzucony", run("cv.py", tmp("u.json", bad), tmp("z3.json", order), folder, ok=False).returncode != 0)
+    def words(path):
+        return set(_re.findall(r"\w{4,}", " ".join(x.text or "" for x in _D(path).element.iter() if x.tag.endswith("}t")).lower()))
+    sets = [words(os.path.join(folder, "propozycje-cv", x)) for x in made if x.endswith(".docx")]
+    check("wszystkie układy mają tę samą treść", len(sets[0] ^ sets[1] | sets[0] ^ sets[2]) <= 3)
+    if __import__("shutil").which("pdftotext"):
+        for x in (x for x in made if x.endswith(".pdf")):
+            t = _sp.run(["pdftotext", "-raw", os.path.join(folder, "propozycje-cv", x), "-"], capture_output=True, text=True).stdout
+            who = json.load(open(prof, encoding="utf-8"))
+            check("PDF: tekst do odczytania i po kolei: " + x, t.find(who["imie_nazwisko"]) == 0 and t.find("Podsumowanie") < t.find("Doświadczenie") and all(f["firma"] in t.replace("\n", " ") for f in who["fakty"]))
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "scripts"))
+    import uklady as _u
+    check("jasny akcent przyciemniony", _u.contrast(_u.readable("F2C14E")) >= 4.5)
+
 # limity, plan wysyłki, biblioteka CV
 import plan as P
 jd = lambda r: json.loads(r.stdout)

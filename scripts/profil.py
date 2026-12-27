@@ -66,6 +66,8 @@ def check(p):
         v = p.get("zasady", {}).get(k, 1)
         if type(v) is not int or v < 1:
             err.append(f"zasady.{k}: liczba całkowita od 1")
+    if (p.get("wyglad") or {}).get("uklad", "podstawowy") not in ("podstawowy", "klasyczny", "nowoczesny", "redakcyjny"):
+        err.append("wyglad.uklad: podstawowy, klasyczny, nowoczesny albo redakcyjny")
     days = p.get("zasady", {}).get("dni_wysylki", [1])
     if type(days) is not list or not days or not set(map(str, days)) <= set("1234567"):
         err.append("zasady.dni_wysylki: lista dni 1-7 (1 = poniedziałek)")

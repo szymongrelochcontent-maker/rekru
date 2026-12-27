@@ -39,7 +39,8 @@ Możesz prowadzić kogoś, kto nie ma konta Claude. Wypełnia formularz Google, 
 - Poczta: tylko Gmail.
 - LinkedIn nie jest przeszukiwany, a Easy Apply klikasz samodzielnie.
 - Hasła, CAPTCHA i zgody (RODO) zawsze należą do Ciebie.
-- CV ma jeden układ z ustawianą czcionką i kolorami; dowolnego szablonu nie odwzoruje 1:1.
+- CV ma cztery układy (podstawowy, klasyczny, nowoczesny, redakcyjny) z ustawianą czcionką i kolorem; dowolnego szablonu nie odwzoruje 1:1.
+- Układy klasyczny, nowoczesny i redakcyjny używają czcionek z `assets/czcionki` (licencja OFL). PDF ma je w środku, DOCX na komputerze bez tych czcionek pokaże zastępcze.
 - List i CV przeczytaj przed wysłaniem: automatyczna kontrola obejmuje liczby, nie opisy.
 
 Szczegóły techniczne: [docs/technicznie.md](docs/technicznie.md).

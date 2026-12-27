@@ -7,6 +7,8 @@ import argparse, datetime as dt, json, os, sys
 from tracker import compare, date, read, step, write
 
 DOMYSLNE = {"limit_ofert": 10, "wysylka_dziennie": 5, "dni_wysylki": [1, 2, 3, 4, 5], "limit_nowych_cv": 5, "limit_sprawdzen": 10}
+STARA = 60  # wynik starszy, bez terminu naboru, nie wyprzedza świeżych
+POTWIERDZ = "do potwierdzenia"
 SPRAWDZ_CO = 3  # dni między sprawdzeniami tej samej oferty
 KOLEJKA, PLAN, SLABA, NIEAKTUALNA = "Kolejka", "Aplikuj (plan)", "Poza filtrem", "Nieaktualna"
 OTWARTE = ("Do zastanowienia", "CV przygotowane")
@@ -16,22 +18,33 @@ def rules(p):
 
 def prio(o):
     try:
-        return int(o.get("priorytet"))
+        n = int(o.get("priorytet"))
     except (TypeError, ValueError):
-        return 1  # nieoceniona: ani na początek, ani do odrzucenia
+        n = 1  # nieoceniona: ani na początek, ani do odrzucenia
+    return min(n, 1) if age(o) > STARA and not date(o.get("wygasa")) else n
+
+def age(o):
+    try:
+        return int(o.get("wiek_dni"))
+    except (TypeError, ValueError):
+        return 0
+
+def unsure(o):
+    """Wynik bez daty albo starszy niż 7 dni nie dowodzi, że nabór trwa."""
+    return POTWIERDZ in str(o.get("uwagi") or "") or age(o) > 7 or ("wiek_dni" not in o and "sprawdzono" not in o and not date(o.get("wygasa")))
 
 def order(o, today):
     """Najpierw to, co wygasa w ciągu 7 dni, potem priorytet, potem termin."""
     end = date(o.get("wygasa"))
     soon = end is not None and (end - today).days <= 7
-    return (0, end, -prio(o)) if soon else (1, -prio(o), end or dt.date.max)
+    return (0, end, -prio(o), unsure(o)) if soon else (1, -prio(o), unsure(o), end or dt.date.max)
 
 def planned(rows):
     return [r for r in rows if step(r) == PLAN and r.get("status") in OTWARTE]
 
 def expired(o, today):
     end = date(o.get("wygasa"))
-    return end is not None and end < today
+    return o.get("archiwalna") is True or (end is not None and end < today)
 
 def fresh(offers, today):
     return [o for o in offers if o.get("wynik") != "duplikat" and not expired(o, today)]
@@ -44,7 +57,8 @@ def run(rows, offers, z, today):
     return live[:z["limit_ofert"]], live[z["limit_ofert"]:]
 
 def to_save(offers, today):
-    return [{**o, "status": "Do zastanowienia", "kolejny_krok": KOLEJKA if prio(o) > 0 else SLABA,
+    note = lambda o: "; ".join(x for x in (o.get("uwagi"), POTWIERDZ if unsure(o) and POTWIERDZ not in str(o.get("uwagi")) else "") if x)
+    return [{**o, "priorytet": prio(o), "uwagi": note(o), "status": "Do zastanowienia", "kolejny_krok": KOLEJKA if prio(o) > 0 else SLABA,
              "ostatnia_zmiana": today.isoformat(), "sprawdzono": today.isoformat()} for o in fresh(offers, today)]
 
 def state(rows, offers, z, today):
@@ -52,7 +66,7 @@ def state(rows, offers, z, today):
     rows = [r for r in rows if r.get("status") in OTWARTE and step(r) not in (NIEAKTUALNA, SLABA)]
     gone = [r for r in rows if expired(r, today)]
     alive = [r for r in rows if not expired(r, today)]
-    seen = [r for r in alive if any(compare(o, [r])[0] == "duplikat" for o in offers if not expired(o, today))]
+    seen = [r for r in alive if any(compare(o, [r])[0] == "duplikat" for o in offers if not expired(o, today) and not unsure(o))]
     reading = run(rows, offers, z, today)[0]  # te i tak zostaną dziś otwarte
     due = [r for r in alive if not any(r is x for x in seen + reading)
            and (not date(r.get("sprawdzono")) or (today - date(r["sprawdzono"])).days >= SPRAWDZ_CO)]
@@ -99,6 +113,7 @@ def main():
         # na ekran tylko to, co potrzebne teraz; pełna lista jest w pliku
         res = {"do_przeczytania": brief(now), "w_kolejce": len(later), "do_zapisania": len(save), "plik": path,
                "poza_filtrem": sum(r["kolejny_krok"] == SLABA for r in save),
+               "do_potwierdzenia": sum(POTWIERDZ in r["uwagi"] for r in save),
                "pominiete_wygasle": sum(expired(o, today) for o in offers), "czeka_na_wysylke": len(planned(rows))}
     print(json.dumps(res, ensure_ascii=False, indent=1))
 

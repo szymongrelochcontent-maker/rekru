@@ -5,7 +5,9 @@
 - fakty[]: {id, firma, stanowisko, okres, punkty[]: {id, etykieta, tekst}}
 - zawsze_eksponuj[]: id punktów, które mają być w każdym CV
 - atuty_i_ryzyka[]: {cecha, gdzie_eksponowac, gdzie_lagodzic}
-- zrodla[] (nadawcy alertów), folder (ścieżka), folder_wybor, tracker{typ: sheets|notion, id}
+- wyszukiwanie{portale[] (nazwy z `assets/portale.json` albo własny wpis {nazwa, domeny[], miasto, zdalnie, strona}), slowa[]: {rola, pl[], en[]}, lokalizacje[], zdalnie: true|false, limit_list (30 zapytań na przebieg), limit_stron (3), limit_wywolan (70, wszystkie wyszukiwania i pobrania)}. Brak pola = domyślne: wszystkie portale, frazy z `role`, miasto i tryb z `filtry`.
+- zrodla_stare[]: dawne źródła po migracji, nieużywane
+- folder (ścieżka), folder_wybor, tracker{typ: sheets|notion, id}
 - narzedzia{poczta, kalendarz, przegladarka}, pliki{cv, szablon, zdjecie: {id, name}} (z onboardingu)
 - wyglad{czcionka, akcent, tlo, belka}, zdjecie, klauzula{pl, en}, styl_pisania
 - zasady{followup_dni, godzina, aplikowanie, fokusy, limit_ofert (10 otwieranych na przebieg), wysylka_dziennie (5), dni_wysylki ([1,2,3,4,5], 1 = poniedziałek), limit_nowych_cv (5 dziennie), limit_sprawdzen (10 na przebieg)}. W nawiasach wartości domyślne; brak pola = domyślna.

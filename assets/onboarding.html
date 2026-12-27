@@ -75,7 +75,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--soft);padding:1
 <section data-name="Jak to działa">
 <h2>Od oferty do zatrudnienia</h2>
 <ol class="flow">
-<li>Oferty z Twoich alertów, bez powtórek</li>
+<li>Oferty z portali i stron firm, bez powtórek</li>
 <li>Ocena dopasowania do Twoich faktów</li>
 <li>Strategia dla oferty</li>
 <li>CV i list motywacyjny</li>
@@ -109,12 +109,15 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--soft);padding:1
 <label for="mail">Poczta</label><select id="mail"><option>Gmail</option><option>Inna</option></select>
 <label for="cal">Kalendarz</label><select id="cal"><option>Google Calendar</option><option>Bez kalendarza</option></select>
 <label for="browser">Przeglądarka do formularzy</label><select id="browser"><option>Wbudowana w aplikację Claude</option><option>Claude in Chrome</option><option>Wypełniam sam</option></select>
-<fieldset><legend>Źródła ofert</legend>
-<label class="opt"><input type="checkbox" name="src" id="src1" value="LinkedIn (alerty e-mail)">LinkedIn (alerty e-mail)</label>
-<label class="opt"><input type="checkbox" name="src" id="src2" value="rocketjobs.pl">rocketjobs.pl</label>
-<label class="opt"><input type="checkbox" name="src" id="src3" value="pracuj.pl">pracuj.pl</label>
-<label class="opt"><input type="checkbox" name="src" id="src4" value="justjoin.it">justjoin.it</label>
-<label class="opt"><input type="checkbox" name="src" id="src5" value="Strony firm">Strony firm</label></fieldset>
+<fieldset><legend>Gdzie szukać ofert</legend>
+<label class="opt"><input type="checkbox" name="src" id="src2" value="Rocket Jobs" checked>Rocket Jobs</label>
+<label class="opt"><input type="checkbox" name="src" id="src3" value="pracuj.pl" checked>pracuj.pl</label>
+<label class="opt"><input type="checkbox" name="src" id="src4" value="Just Join IT" checked>Just Join IT</label>
+<label class="opt"><input type="checkbox" name="src" id="src1" value="OLX" checked>OLX</label>
+<label class="opt"><input type="checkbox" name="src" id="src5" value="Strony karier firm" checked>Strony karier firm</label>
+<label class="opt"><input type="checkbox" name="src" id="src6" value="Wyszukiwarka" checked>Wyszukiwarka internetowa</label></fieldset>
+<label for="kw">Dodatkowe słowa kluczowe (opcjonalnie)</label><textarea id="kw" rows="3" placeholder="Jedno w linii. Puste: szukam po stanowiskach z kroku „O Tobie”."></textarea>
+<p class="hint">LinkedIn blokuje automatyczne przeglądanie, więc go nie przeszukuję.</p>
 </section>
 <section data-name="Podłączanie" hidden>
 <h2>Podłącz narzędzia</h2>
@@ -140,10 +143,10 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--soft);padding:1
 </div>
 <script>
 const $=id=>document.getElementById(id),secs=[...document.querySelectorAll('section')];
-const F=['name','email','phone','city','linkedin','langs','roles','mode','salary','contract','stretch','skip','no','folder','tracker','mail','cal','browser','apply','days','run','focus'];
+const F=['name','email','phone','city','linkedin','langs','roles','kw','mode','salary','contract','stretch','skip','no','folder','tracker','mail','cal','browser','apply','days','run','focus'];
 const KEY='onboarding-draft';let step=0,files={},db=null,touched=false;
 function state(){const s={};F.forEach(i=>s[i]=$(i).value);s.sources=[...document.querySelectorAll('[name=src]:checked')].map(e=>e.value);s.files=files;s.done=done;s.step=step;return s}
-function fill(s){if(!s)return;F.forEach(i=>{if(s[i]!=null){const d=$(i).value;$(i).value=s[i];if($(i).tagName==='SELECT'&&$(i).selectedIndex<0)$(i).value=d}});document.querySelectorAll('[name=src]').forEach(e=>e.checked=(s.sources||[]).includes(e.value));files=s.files||{};done=s.done||[];renderTags();for(const k in files)$('s_'+k).textContent='Zapisany plik: '+files[k].name}
+function fill(s){if(!s)return;F.forEach(i=>{if(s[i]!=null){const d=$(i).value;$(i).value=s[i];if($(i).tagName==='SELECT'&&$(i).selectedIndex<0)$(i).value=d}});document.querySelectorAll('[name=src]').forEach(e=>e.checked=!s.sources||s.sources.map(x=>({'rocketjobs.pl':'Rocket Jobs','justjoin.it':'Just Join IT','Strony firm':'Strony karier firm'}[x]||x)).includes(e.value));files=s.files||{};done=s.done||[];renderTags();for(const k in files)$('s_'+k).textContent='Zapisany plik: '+files[k].name}
 function draft(){try{localStorage.setItem(KEY,JSON.stringify(state()))}catch(e){}}
 let done=[];
 const PROBE={'Gmail':['list_labels',{}],'Google Calendar':['list_calendars',{}],'Google Drive':['list_recent_files',{pageSize:1}],'Google Sheets':['get_spreadsheet',{spreadsheetId:'test-polaczenia'}],'Notion':['notion-get-teams',{}]};
@@ -160,7 +163,7 @@ function recs(){const s=state(),need=[];
 const con=(n,why)=>need.push({n,why,steps:[['Otwórz stronę Plugins','Kliknij przycisk poniżej albo „Plugins” w bocznym menu Claude.'],['Wyszukaj „'+n+'” i otwórz','Wpisz nazwę w wyszukiwarce.'],['Kliknij „Connect”','Widzisz „Disconnect”? Już jest podłączone, odhacz i idź dalej.'],['Zaloguj się do Google i zezwól','Wybierz konto, na które przychodzą Ci maile o pracę.']],link:true});
 if(s.tracker==='Notion')need.push({n:'Notion',why:'tracker aplikacji',steps:[['Otwórz stronę Plugins','Kliknij przycisk poniżej.'],['Wyszukaj „Notion” i otwórz',''],['Kliknij „Connect” i zaloguj się','Zezwól na dostęp do swojej przestrzeni.']],link:true});
 else{con('Google Drive','arkusz z aplikacjami');con('Google Sheets','tracker aplikacji')}
-if(s.mail==='Gmail')con('Gmail','alerty, odpowiedzi i szkice followupów');
+if(s.mail==='Gmail')con('Gmail','odpowiedzi rekruterów i szkice followupów');
 if(s.cal==='Google Calendar')con('Google Calendar','terminy i zadania');
 need.push({n:'Aplikacja Claude na komputerze',why:'folder na pliki i formularze',steps:[['Otwórz aplikację Claude na komputerze','Telefon do tego nie wystarczy.'],['Wejdź w tę rozmowę','Zostaw aplikację otwartą.'],['Kliknij „+”, potem „Add folder”','Wskaż folder w oknie Findera lub Eksploratora.']]});
 const check=el('button','Sprawdź połączenia','btn');check.type='button';check.id='check';check.onclick=probe;
@@ -173,8 +176,8 @@ k.onchange=()=>{done=k.checked?[...done,x.n]:done.filter(n=>n!==x.n);c.classList
 l.append(k,'Zrobione');c.append(l);return c}),
 el('p','Nie wychodzi? Napisz w czacie np. „podłącz Gmail”, a pokażę Ci przycisk do połączenia.','note'),
 ...(s.mail==='Gmail'?[]:[el('p','Automaty pocztowe działają na razie tylko z Gmailem.','hint')]),
-...(s.sources.some(x=>x.startsWith('LinkedIn'))?[el('p','LinkedIn zabrania botów: oferty biorę z alertów e-mail, Easy Apply klikasz sam.','hint')]:[]))}
-function summary(){const s=state();const rows=[['Osoba',s.name],['Stanowiska',s.roles],['CV',files.cv&&files.cv.name],['Szablon',files.tpl?files.tpl.name:'jak w CV'],['Folder',s.folder],['Tracker',s.tracker],['Źródła',s.sources.join(', ')],['Aplikowanie',s.apply],['Followup',s.days+' dni'],['Fokusy',s.focus]];
+el('p','Na LinkedIn aplikujesz sam (Easy Apply).','hint'))}
+function summary(){const s=state();const rows=[['Osoba',s.name],['Stanowiska',s.roles],['CV',files.cv&&files.cv.name],['Szablon',files.tpl?files.tpl.name:'jak w CV'],['Folder',s.folder],['Tracker',s.tracker],['Gdzie szukam',s.sources.join(', ')],['Aplikowanie',s.apply],['Followup',s.days+' dni'],['Fokusy',s.focus]];
 $('sum').replaceChildren(...rows.flatMap(([k,v])=>{const a=document.createElement('dt'),b=document.createElement('dd');a.textContent=k;b.textContent=v||'brak';return[a,b]}))}
 function show(n){step=Math.max(0,Math.min(secs.length-1,n));secs.forEach((s,i)=>s.hidden=i!==step);
 [...$('nav').children].forEach((b,i)=>i===step?b.setAttribute('aria-current','step'):b.removeAttribute('aria-current'));
@@ -193,7 +196,7 @@ const miss=[!s.name&&'imię i nazwisko',!files.cv&&db&&'CV'].filter(Boolean);
 if(miss.length){m.className='msg bad';m.textContent='Uzupełnij: '+miss.join(', ')+'.';return}
 m.textContent='Zapisuję…';try{if(await persist()){m.textContent='Zapisane. Teraz w czacie dodaj folder (+, „Add folder”) i napisz: „onboarding gotowy”.';return}}catch(e){}
 m.className='msg bad';m.textContent='Zapis się nie udał. Skopiuj poniższy tekst i wklej go w czacie.';$('raw').hidden=false;$('raw').textContent=JSON.stringify(s,null,1)};
-$('demo').onclick=()=>{fill({name:'Jan Testowy',email:'jan.testowy@example.com',phone:'+48 000 000 000',city:'Poznań',linkedin:'https://linkedin.com/in/jan-testowy-przyklad',langs:'polski ojczysty, angielski B2',roles:'Customer Success Manager\nTeam Leader Customer Support',salary:'10 000 PLN netto, B2B',no:'praca stacjonarna poza Poznaniem',sources:['LinkedIn (alerty e-mail)','rocketjobs.pl'],files});touched=true;recs();summary();draft()};
+$('demo').onclick=()=>{fill({name:'Jan Testowy',email:'jan.testowy@example.com',phone:'+48 000 000 000',city:'Poznań',linkedin:'https://linkedin.com/in/jan-testowy-przyklad',langs:'polski ojczysty, angielski B2',roles:'Customer Success Manager\nTeam Leader Customer Support',salary:'10 000 PLN netto, B2B',no:'praca stacjonarna poza Poznaniem',sources:['Rocket Jobs','pracuj.pl','Wyszukiwarka'],files});touched=true;recs();summary();draft()};
 const TAGS={roles:['Wpisz stanowisko i naciśnij Enter',['Specjalista ds. sprzedaży','Specjalista ds. obsługi klienta','Księgowa / Księgowy','Specjalista ds. marketingu','Specjalista ds. HR','Asystentka / Asystent biura','Programista','Analityk danych','Project Manager','Specjalista ds. logistyki','Magazynier','Kierowca']],
 langs:['np. angielski B2, potem Enter',['polski ojczysty','angielski B2','angielski C1','niemiecki B1']],
 no:['Wpisz i naciśnij Enter',['praca tylko stacjonarna','cold calling','praca zmianowa','częste delegacje']]};

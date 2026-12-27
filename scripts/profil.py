@@ -1,15 +1,33 @@
 #!/usr/bin/env python3
-"""profil.py z-onboardingu <onboarding.json> <profil.json> | sprawdz <profil.json>"""
-import json, sys
+"""profil.py z-onboardingu <onboarding.json> <profil.json> | sprawdz <profil.json> | migruj <profil.json>"""
+import json, os, shutil, sys
+
+PORTALE = {"rocketjobs.pl": "Rocket Jobs", "justjoin.it": "Just Join IT", "olx.pl": "OLX", "strony firm": "Strony karier firm"}
 
 def lines(v):
     return [x.strip() for x in str(v or "").replace(",", "\n").split("\n") if x.strip()]
 
+def migrate(p):
+    """Stare źródła (nadawcy alertów) -> portale. Niczego nie usuwa: oryginał zostaje w zrodla_stare."""
+    if p.get("wyszukiwanie") or "zrodla" not in p:
+        return p
+    q = {k: v for k, v in p.items() if k != "zrodla"}
+    names = [PORTALE.get(x.lower(), x) for x in p["zrodla"]]
+    ok = [n for n in names if n in (*PORTALE.values(), "pracuj.pl")]
+    q["wyszukiwanie"] = {"portale": ok + ["Wyszukiwarka"] if ok else []}  # pusto = wszystkie domyślne
+    q["zrodla_stare"] = p["zrodla"]
+    return q
+
 def from_onboarding(o, old=None):
-    p = dict(old or {})
+    p = migrate(dict(old or {}))
     p.update(imie_nazwisko=o.get("name", ""), email=o.get("email", ""), telefon=o.get("phone", ""),
              miasto=o.get("city", ""), linkedin=o.get("linkedin", ""), jezyki=lines(o.get("langs")),
-             role=lines(o.get("roles")), zrodla=o.get("sources", []))
+             role=lines(o.get("roles")))
+    w = p.setdefault("wyszukiwanie", {})
+    if o.get("sources"):
+        w["portale"] = [PORTALE.get(x.lower(), x) for x in o["sources"] if "alerty" not in x]
+    if lines(o.get("kw")):
+        w["slowa"] = [{"rola": x, "pl": [x], "en": []} for x in dict.fromkeys(p["role"] + lines(o["kw"]))]
     p["filtry"] = {"tryb": o.get("mode", ""), "miasto": o.get("city", ""), "min_stawka": o.get("salary", ""),
                    "umowa": o.get("contract", ""), "wykluczenia": lines(o.get("no")),
                    "pomin_pracodawcow": lines(o.get("skip")), "stretch": o.get("stretch", "Tak") == "Tak"}
@@ -55,6 +73,16 @@ def main(a):
     elif a[0] == "sprawdz":
         e = check(json.load(open(a[1], encoding="utf-8")))
         print("\n".join(e) or "profil OK"); sys.exit(bool(e))
+    elif a[0] == "migruj":
+        p = json.load(open(a[1], encoding="utf-8")); q = migrate(p)
+        if q is p:
+            print("bez zmian"); return
+        backup = a[1] + ".kopia"
+        if os.path.exists(backup):
+            sys.exit(f"{backup} już istnieje; przenieś go, zanim ponowisz")
+        shutil.copy2(a[1], backup)
+        json.dump(q, open(a[1], "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+        print("przeniesiono, kopia:", backup)
     else:
         sys.exit(__doc__)
 

@@ -31,7 +31,8 @@ def firm(s):
 
 def role(s):
     s = re.sub(r"\((?:[mfdkxn/ ]+|gn|en|pl)\)|\b[mfk]/[mfkd](/[xnd])?\b", " ", plain(s))
-    return set(re.findall(r"[a-z0-9]+", s)) - {"ds", "the", "of", "and", "i"}
+    t = {"lead" if x == "leader" else x for x in re.findall(r"[a-z0-9]+", s)} - {"ds", "the", "of", "and", "i"}
+    return t - {"team"} if "lead" in t else t  # "Team Lead", "Team Leader" i "Lead" to na portalach ta sama rola
 
 MIESIACE = {n: i for names in (
     "january february march april may june july august september october november december",
@@ -133,12 +134,15 @@ def focus(rows, today, n=5):
     for r in rows:
         if r.get("status") in ZAMKNIETE:
             continue
-        if step(r) in ("Aplikuj (plan)", "Nieaktualna", "Poza filtrem") and r.get("status") in STATUSY[:2]:
+        if step(r) in ("Aplikuj (plan)", "Kolejka", "Nieaktualna", "Poza filtrem") and r.get("status") in STATUSY[:2]:
             continue  # ma własny plan (plan.py wysylka); nie wypycha rozmów z fokusów
         t, rank = date(r.get("termin")), STATUSY.index(r.get("status")) if r.get("status") in STATUSY else 0
-        near = t is not None and -14 <= (t - today).days <= 7
+        near = t is not None and 0 <= (t - today).days <= 7
+        last = date(r.get("ostatnia_zmiana"))
+        mine = str(r.get("kolejny_krok") or "").startswith("JA:") and rank >= 3 and (not last or (today - last).days <= 45)
         if rank >= 3 or near:
-            items.append(((0 if near else 1, t or dt.date.max, -rank), r))
+            # ruch użytkownika, potem bliski termin, potem reszta; miniony termin nie daje pierwszeństwa
+            items.append(((0 if mine else 1 if near else 2, t if near else dt.date.max, -rank), r))
     return [r for _, r in sorted(items, key=lambda x: x[0])[:n]]
 
 def write(path, rows):

@@ -91,7 +91,7 @@ L = lambda i: f"https://jobs.example.com/{i}"
 st = [{"firma": f"N{i}", "stanowisko": "CSM", "status": "Do zastanowienia", "link": L(i), "sprawdzono": "2026-12-20"} for i in range(16)]
 st[0]["wygasa"] = "2026-12-27"; st[1]["sprawdzono"] = "2026-12-27"; st[2]["link"] = ""; st[3]["kolejny_krok"] = "Nieaktualna"; st[4]["status"] = "CV wysłane"
 st[15].update(kolejny_krok="JA: Aplikuj (plan)", status="CV przygotowane")
-s1 = jd(run("plan.py", "stan", sheet("st.csv", st), tmp("lst.json", [{"firma": "N5", "stanowisko": "CSM", "link": L(5), "wynik": "duplikat"}]), prof, "--dzis", "2026-12-28"))
+s1 = jd(run("plan.py", "stan", sheet("st.csv", st), tmp("lst.json", [{"firma": "N5", "stanowisko": "CSM", "link": L(5), "wynik": "duplikat", "wiek_dni": 1}, {"firma": "N6", "stanowisko": "CSM", "link": L(6), "wynik": "duplikat"}]), prof, "--dzis", "2026-12-28"))
 check("stan: wygasła z datą, potwierdzona z listy bez otwierania", [x["firma"] for x in s1["nieaktualne"]] == ["N0"] and [x["firma"] for x in s1["potwierdzone_z_listy"]] == ["N5"])
 chk = [x["firma"] for x in s1["do_sprawdzenia"]]
 check("stan: planowane najpierw, bez niedawno sprawdzonych, wysłanych i zamkniętych", chk[0] == "N15" and len(chk) == 10 and not {"N1", "N3", "N4"} & set(chk) and s1["bez_linku"] == 1 and s1["nastepnym_razem"] == 0)
@@ -107,6 +107,34 @@ w = P.schedule([dict(t, wygasa="2027-01-02") for t in todo], P.rules({}), dt.dat
 check("niemieszcząca się przed końcem jest zgłoszona", len(w["zagrozone"]) == 2)
 talk = {"firma": "Rozmowa", "stanowisko": "x", "status": "In Progress", "termin": "2027-01-04"}
 check("plan wysyłki nie wypycha rozmowy z fokusów", [x["firma"] for x in T.focus(todo + [talk], dt.date(2026, 12, 31))] == ["Rozmowa"])
+
+# szukanie na portalach
+sp = {"role": ["Kierownik obsługi klienta"], "miasto": "Zielona Góra", "filtry": {"tryb": "Zdalnie lub hybrydowo"}}
+q = jd(run("szukaj.py", tmp("sp.json", sp)))
+urls = [x["url"] for x in q["zapytania"]]
+check("adresy: polskie znaki, spacje i miasto dwuczłonowe", "https://rocketjobs.pl/oferty-pracy/zielona-gora?keyword=Kierownik+obs%C5%82ugi+klienta" in urls and "https://www.olx.pl/praca/zielona-gora/q-kierownik-obslugi-klienta/" in urls)
+check("miasto i zdalnie na każdym portalu, z zapasem", len(q["zapytania"]) == 12 and all(x["zapas"]["zapytanie"] for x in q["zapytania"]))
+big = dict(sp, wyszukiwanie={"slowa": [{"rola": f"R{i}", "pl": [f"r{i} a", f"r{i} b"], "en": [f"r{i} c"]} for i in range(5)], "portale": ["Rocket Jobs", "OLX", "Strony karier firm", "Nieznany", {"nazwa": "Mój", "domeny": ["example.com"]}]})
+import szukaj as S
+days = [S.today_plan(big, dt.date(2026, 12, 1) + dt.timedelta(i)) for i in range(14)]
+ks = lambda d: {(x["portal"], x["zapas"]["zapytanie"]) for x in d["zapytania"]}
+check("limit zapytań, a rotacja obejmuje wszystkie", all(len(d["zapytania"]) == 30 for d in days) and len(set.union(*map(ks, days))) == days[0]["wszystkich"] > 30)
+check("nieznany portal zgłoszony, własny działa", days[0]["nieznane_portale"] == ["Nieznany"] and any(x["portal"] == "Mój" for x in days[0]["zapytania"]))
+only = S.today_plan({"role": ["A"], "miasto": "Łódź", "filtry": {"tryb": "Tylko zdalnie"}}, dt.date(2026, 12, 1))["zapytania"]
+check("tylko zdalnie: bez miasta", only and not any("lodz" in (x["url"] or "") for x in only))
+sm = {"firma": "Acme Sp. z o.o.", "stanowisko": "Account Management Lead - SMB", "link": "https://a.example.com/1"}
+check("ta sama oferta na dwóch portalach mimo innego tytułu", T.compare({"firma": "ACME", "stanowisko": "Account Management Team Lead SMB", "link": "https://b.example.com/9"}, [sm])[0] == "duplikat")
+check("podobna, ale inna rola: do decyzji", T.compare({"firma": "ACME", "stanowisko": "Account Management Lead Enterprise"}, [sm])[0] == "do_decyzji")
+mix = [{"firma": "Stara", "stanowisko": "CSM", "priorytet": 3, "wiek_dni": 400}, {"firma": "BezDaty", "stanowisko": "CSM", "priorytet": 3}, {"firma": "Swieza", "stanowisko": "CSM", "priorytet": 3, "wiek_dni": 1}, {"firma": "Arch", "stanowisko": "CSM", "priorytet": 3, "archiwalna": True}]
+r = jd(run("plan.py", "przebieg", tr, tmp("mix.json", mix), prof, "--dzis", "2026-12-28")); sv = {x["firma"]: x for x in T.read(r["plik"])}
+check("świeże przed niepewnymi, stare na końcu, archiwalne pominięte", [x["firma"] for x in r["do_przeczytania"]] == ["Swieza", "BezDaty", "Stara"] and r["pominiete_wygasle"] == 1)
+check("niepewne zapisane z oznaczeniem", "do potwierdzenia" in sv["BezDaty"]["uwagi"] and "do potwierdzenia" in sv["Stara"]["uwagi"] and not sv["Swieza"]["uwagi"])
+fr = [{"firma": "Minela", "status": "In Progress", "termin": "2026-12-20"}, {"firma": "Bliska", "status": "Do zastanowienia", "termin": "2026-12-30"}, {"firma": "Ruch", "status": "Odpowiedź", "kolejny_krok": "JA: odpisać", "ostatnia_zmiana": "2026-12-27"}]
+check("fokusy: ruch użytkownika, bliski termin, dopiero potem miniony", [x["firma"] for x in T.focus(fr, dt.date(2026, 12, 28))] == ["Ruch", "Bliska", "Minela"])
+old = {**json.load(open(prof, encoding="utf-8")), "zrodla": ["LinkedIn (alerty e-mail)", "rocketjobs.pl", "Strony firm"]}; op = tmp("old.json", old)
+run("profil.py", "migruj", op); nw = json.load(open(op, encoding="utf-8"))
+check("migracja starego profilu bez utraty danych", nw["wyszukiwanie"]["portale"] == ["Rocket Jobs", "Strony karier firm", "Wyszukiwarka"] and nw["zrodla_stare"] == old["zrodla"] and all(nw[k] == v for k, v in old.items() if k != "zrodla") and json.load(open(op + ".kopia", encoding="utf-8")) == old)
+check("ponowna migracja nic nie zmienia", "bez zmian" in run("profil.py", "migruj", op).stdout)
 
 lib = os.path.join(TMP, "CV"); os.makedirs(lib); myprof = os.path.join(TMP, "prof.json"); shutil.copy(prof, myprof); shutil.copy(os.path.join(D, "foto.png"), TMP)
 tpl = lambda **k: {"firma": "X", "stanowisko": "CSM", "sciezka": "csm", "jezyk": "pl", "naglowek": "CUSTOMER SUCCESS MANAGER", "podsumowanie": "", "punkty": ["a1", "a2"], "konieczne": ["a2"], "kompetencje": ["onboarding klientów"], **k}

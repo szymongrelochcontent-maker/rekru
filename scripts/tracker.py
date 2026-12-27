@@ -9,7 +9,7 @@ STATUSY = ["Do zastanowienia", "CV przygotowane", "CV wysłane", "Odpowiedź", "
 ZAMKNIETE = {"Zatrudnienie", "Odrzucone", "Rezygnacja"}
 KOL = ["firma", "stanowisko", "status", "link", "widelki", "tryb", "sciezka", "zrodlo", "data_aplikacji",
        "ostatnia_zmiana", "kolejny_krok", "termin", "kontakt", "uwagi",
-       "priorytet", "wygasa", "cv", "sprawdzono"]
+       "priorytet", "wygasa", "cv", "sprawdzono", "rozmowa"]
 # nagłówki z eksportów (np. z Notion) -> kolumny arkusza
 MAPA = {"firma": "firma", "company": "firma", "stanowisko": "stanowisko", "rola": "stanowisko", "status": "status",
         "link do oferty": "link", "link": "link", "widelki placowe": "widelki", "widelki": "widelki",
@@ -18,7 +18,7 @@ MAPA = {"firma": "firma", "company": "firma", "stanowisko": "stanowisko", "rola"
         "data ostatniej zmiany": "ostatnia_zmiana", "ostatnia_zmiana": "ostatnia_zmiana",
         "kolejny krok": "kolejny_krok", "kolejny_krok": "kolejny_krok", "termin kolejnego kroku": "termin",
         "termin": "termin", "kontakty": "kontakt", "kontakt": "kontakt", "uwagi": "uwagi",
-        "priorytet": "priorytet", "wygasa": "wygasa", "cv": "cv", "sprawdzono": "sprawdzono"}
+        "priorytet": "priorytet", "wygasa": "wygasa", "cv": "cv", "sprawdzono": "sprawdzono", "rozmowa": "rozmowa"}
 
 def plain(s):
     s = str(s or "").lower().replace("ł", "l")

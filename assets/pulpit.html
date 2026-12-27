@@ -69,7 +69,7 @@ label{font-weight:600;font-size:14px;display:block}label input{width:100%;margin
 <style>
 .dl{padding-block:36px 8px}#dll{list-style:none;margin:16px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:14px}
 #dll li{display:flex;flex-direction:column;border-radius:22px;background:var(--card);transition:transform .2s}#dll li:hover{transform:translateY(-3px)}#dll li.soon{background:var(--coral);color:var(--on)}#dll .go{margin:0 16px 16px}#dll button{flex:1;display:grid;grid-template-columns:62px 1fr;gap:2px 14px;align-content:start;border:0;border-radius:22px;background:none;padding:16px;text-align:left}
-.go{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 18px;border-radius:14px;background:var(--blue);color:#fff;font-weight:700;text-decoration:none}.go:hover{text-decoration:underline}.soon .go{background:var(--on)}summary .go{margin-top:6px}#dll time{grid-row:1/4;display:grid;justify-items:center;align-content:center;gap:2px;background:var(--bg);border-radius:16px;min-height:74px;font-size:13px;font-weight:600}
+.go{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 18px;border-radius:14px;background:var(--blue);color:#fff;font-weight:700;text-decoration:none}.go:hover{text-decoration:underline}.soon .go{background:var(--on)}summary .go{margin-top:6px}.talks{display:flex;flex-wrap:wrap;gap:0 14px}.talk{display:inline-flex;align-items:center;min-height:32px;font-weight:600}#dll time{grid-row:1/4;display:grid;justify-items:center;align-content:center;gap:2px;background:var(--bg);border-radius:16px;min-height:74px;font-size:13px;font-weight:600}
 #dll .num{font-size:30px;font-weight:700}#dll .soon time{background:#fff;color:var(--on)}#dll .soon .mute{color:var(--on)}#dll strong{font-size:17px;line-height:1.25}
 .pool{padding-block:34px 8px}.stack{display:flex;gap:4px;height:30px;margin:16px 0 14px}.stack i{border-radius:9px;min-width:9px}
 #s2{display:flex;flex-wrap:wrap;gap:8px}.chip{display:flex;align-items:center;gap:8px;min-height:44px;padding:6px 16px;border:1.5px solid var(--line);border-radius:99px;background:var(--bg);font-weight:500}
@@ -197,7 +197,7 @@ function due(){const o=[];for(const r of data.rows){if(['zat','odrz','rez','nie'
 function field(t,v,full){return v?h('div',{className:full?'full':''},h('h3',{},t),typeof v==='string'?h('p',{},v):v):null}
 function body(r){const f=firm(r.firma),mine=x=>firm(x.firma)===f,link=/^https:\/\//.test(r.link||'')?h('a',{href:r.link,target:'_blank',rel:'noopener'},'Otwórz ogłoszenie'):r.link;
  const lst=(a,g)=>a.length?h('p',{},a.map(g).join('\n')):null,j=(...x)=>x.filter(Boolean).join(', '),dt=v=>{const d=date(v);return d?show(d):v};
- return h('div',{className:'d'},field('Następny krok',step(r),1),field('Notatki',r.uwagi,1),field('Ogłoszenie',link),field('Widełki',r.widelki),field('Tryb pracy',r.tryb),field('Ścieżka',r.sciezka),field('Źródło',r.zrodlo),
+ return h('div',{className:'d'},field('Następny krok',rich(step(r)),1),field('Rozmowa mailowa',talks(r)),field('Notatki',rich(r.uwagi),1),field('Ogłoszenie',link),field('Widełki',r.widelki),field('Tryb pracy',r.tryb),field('Ścieżka',r.sciezka),field('Źródło',r.zrodlo),
   field('Data aplikacji',dt(r.data_aplikacji)),field('Ostatnia zmiana',dt(r.ostatnia_zmiana)),field('Nabór do',dt(r.wygasa)),field('Kontakt w sprawie',r.kontakt),field('CV',r.cv),
   field('Osoby w firmie',lst(data.kon.filter(mine),x=>j(x.osoba,x.rola,x.email)+(x.uwagi?': '+x.uwagi:''))),
   field('Rozmowy z firmą',lst(data.roz.filter(mine),x=>j(dt(x.data),x.etap,x.z_kim,x.wynik)+(x.notatki?': '+x.notatki:''))),
@@ -207,8 +207,14 @@ const cut=(s,n)=>String(s||'').replace(/\s+/g,' ').slice(0,n);
 function go(r){if(r.c!=='plan')return null;const u=/^https:\/\//.test(r.link||'')?' Ogłoszenie: '+cut(r.link,400):'';
  const p=`Aplikuj teraz na zaplanowaną ofertę: ${cut(r.stanowisko,120)}, ${cut(r.firma,80)}.${u} Najpierw sprawdź, czy jest aktualna i czy nie została już wysłana. Potem dobierz lub przygotuj CV, wypełnij formularz i pokaż mi wszystko przed wysłaniem.`;
  const a=h('a',{className:'go',href:'https://claude.ai/new?q='+encodeURIComponent(p),target:'_blank',rel:'noopener',onclick:e=>{e.stopPropagation();navigator.clipboard?.writeText(p).then(()=>toast('Otwieram czat z gotowym poleceniem. Gdyby pole było puste, wklej je: masz je w schowku.')).catch(()=>toast('Otwieram czat z gotowym poleceniem.'))}},'Aplikuj teraz');a.setAttribute('aria-label',`Aplikuj teraz: ${r.firma}, ${r.stanowisko}`);return a}
+const urls=s=>String(s||'').match(/https:\/\/[^\s<>"]+/g)||[];
+// Wątki z kolumny „rozmowa”, najnowszy pierwszy; bez nich wyszukiwanie firmy w Gmailu.
+function talks(r){if(!ACT.some(([k])=>k===r.c)&&!urls(r.rozmowa).length)return null;const u=urls(r.rozmowa),a=(href,t)=>{const e=h('a',{className:'talk',href,target:'_blank',rel:'noopener',onclick:x=>x.stopPropagation()},t);e.setAttribute('aria-label',t+': '+r.firma);return e};
+ return h('span',{className:'talks'},...(u.length?u.slice(0,3).map((x,i)=>a(x,i?'Wcześniejsza rozmowa':'Otwórz rozmowę')):[a('https://mail.google.com/mail/u/0/#search/'+encodeURIComponent('"'+cut(String(r.firma).replace(/\(.*?\)|"/g,' ').trim(),80)+'"'),'Szukaj w Gmailu')]))}
+// Adresy w notatkach jako linki.
+function rich(t){if(!t)return null;const p=h('p');let i=0;for(const m of t.matchAll(/https:\/\/[^\s<>"]+/g)){const u=m[0].replace(/[.,;:)\]]+$/,'');p.append(t.slice(i,m.index),h('a',{href:u,target:'_blank',rel:'noopener'},u));i=m.index+u.length}p.append(t.slice(i));return p}
 function row(r){const id=r.k+r.i,q=r.z?-diff(r.z):0,live=ACT.some(([k])=>k===r.o),fut=r.t&&diff(r.t)>=0;
- const d=h('details',{},h('summary',{},av(r.firma),h('span',{},h('strong',{},r.firma||'Bez nazwy'),r.stanowisko),pill(r),h('span',{className:'small'},h('span',{className:'step'},r.c==='plan'?'Zaplanowana wysyłka':step(r)),go(r)),
+ const d=h('details',{},h('summary',{},av(r.firma),h('span',{},h('strong',{},r.firma||'Bez nazwy'),r.stanowisko),pill(r),h('span',{className:'small'},h('span',{className:'step'},r.c==='plan'?'Zaplanowana wysyłka':step(r)),go(r),talks(r)),
   h('span',{className:'small r'+(fut&&diff(r.t)<2?' soon':'')},fut?near(r.t):live&&q>6?'cisza '+pl(q,'dzień','dni','dni'):r.z?show(r.z):'')));
  d.dataset.id=id;d.ontoggle=()=>{if(d.open&&!d.children[1])d.append(body(r));S.open=S.open.filter(x=>x!==id);if(d.open)S.open.push(id)};if(S.open.includes(id))d.open=true;return d}
 function list(){const q=plain(S.q),T=x=>x?+x:0;let a=data.rows.filter(r=>inF(r,S.f)&&(!S.path||r.sciezka===S.path)&&(!q||r.s.includes(q)));

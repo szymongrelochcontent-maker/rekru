@@ -1,4 +1,4 @@
-# Asystent rekrutacji (0.7.0)
+# Asystent rekrutacji (0.8.0)
 Plugin dla Claude: od szukania ofert na portalach po followupy. **Nie zawiera żadnych danych kandydata** - profil, CV, oferty i tracker zostają w folderze i na kontach użytkownika.
 
 Skille: start, oferty, ocena, obserwowane, dokumenty, aplikowanie, tracker, followup, codzienne, feedback, pulpit.
@@ -13,7 +13,7 @@ Przed każdym commitem: `python3 scripts/prywatnosc.py <ścieżka do profil.json
 Testy (fikcyjny kandydat): `python3 tests/test_plugin.py`.
 
 ## Pulpit
-`assets/pulpit.html` to prywatny artefakt czytający arkusz na żywo: etapy rekrutacji, terminy na 14 dni, zapisane oferty i szczegóły każdej aplikacji. Można go zainstalować jako aplikację z poziomu aplikacji Claude na komputerze. Status zmienia się na liście, a zapis trafia do arkusza (z cofnięciem). Wpisy bez zmian od ponad 45 dni trafiają do Archiwum.
+`assets/pulpit.html` to prywatny artefakt czytający arkusz na żywo: etapy rekrutacji, terminy na 14 dni, zapisane oferty i szczegóły każdej aplikacji. Można go zainstalować jako aplikację z poziomu aplikacji Claude na komputerze. Status zmienia się na liście, a zapis trafia do arkusza (z cofnięciem). Przy trwających rekrutacjach jest link do rozmowy mailowej. Wpisy bez zmian od ponad 45 dni trafiają do Archiwum.
 
 ## Szukanie ofert
 Portale i słowa kluczowe są w profilu, wzory adresów w `assets/portale.json`. Plan zapytań na dziś: `python3 scripts/szukaj.py profil.json`. Gdy lista portalu się nie otwiera, plugin szuka tych samych ofert wyszukiwarką zawężoną do jego domeny. Wyniki bez daty lub starsze niż 7 dni są oznaczane "do potwierdzenia". Poczta służy tylko do statusów. LinkedIn nie jest przeszukiwany.

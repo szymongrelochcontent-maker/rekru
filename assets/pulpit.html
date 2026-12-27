@@ -4,88 +4,94 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pulpit rekrutacji</title>
-<meta name="claude:search" content="Pulpit rekrutacji: dashboard kandydata czytany na żywo z arkusza Google. Pokazuje, na jakim etapie są rekrutacje, najbliższe terminy, zapisane oferty oraz szczegóły każdej aplikacji. Można go zainstalować jako aplikację na komputerze.">
-<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<meta name="claude:search" content="Pulpit rekrutacji: dashboard kandydata czytany na żywo z arkusza Google. Pokazuje, na jakim etapie są rekrutacje, najbliższe terminy, zapisane oferty oraz szczegóły każdej aplikacji. Etapy są narysowane jako droga ze stacjami na niebieskim tle. Można go zainstalować jako aplikację na komputerze.">
+<link href="https://fonts.googleapis.com/css2?family=Gabarito:wght@600;700&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#16191c);--ink:light-dark(#111416,#f1f4f6);--mute:light-dark(#525c64,#a5b0b8);--panel:light-dark(#d5dbe0,#262c31);--line:light-dark(#c3cbd1,#3a4249);--bar:light-dark(#111416,#e4e9ed);--red:light-dark(#d01f14,#ff6a5c);--redbg:light-dark(#e8251a,#c9261b)}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#10131f);--ink:light-dark(#161a33,#eef0fb);--mute:light-dark(#555c7a,#a6adc9);--card:light-dark(#eef2ff,#1b2033);--line:light-dark(#dde2f4,#2c334d);--blue:light-dark(#2b45d4,#2236a8);--link:light-dark(#2b45d4,#a9b6ff);--coral:#ff8263;--sun:#ffd25e;--on:#161a33}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
-h1,h2,.big{font-family:"Inter Tight",Inter,sans-serif;line-height:1.05;margin:0;letter-spacing:-.01em}
-h2{font-size:24px}p{margin:0}a{color:inherit;text-underline-offset:3px}
-.w{max-width:1240px;margin:0 auto;padding:0 20px}
-.mute{color:var(--mute)}.small{font-size:14px}
-button,select,input{font:inherit;color:inherit}
-.btn,select,input{min-height:44px;border:1px solid var(--line);border-radius:4px;background:var(--bg);padding:8px 14px}
-.btn{cursor:pointer;font-weight:600}.btn.main{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+html{background:var(--bg)}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.num{font-family:Gabarito,Figtree,sans-serif;line-height:1.05;margin:0;text-wrap:balance}
+h2{font-size:28px}p{margin:0}a{color:var(--link);text-underline-offset:3px}
+.w{max-width:1240px;margin:0 auto;padding:0 20px}.mute{color:var(--mute)}.small{font-size:14px}
+button,select,input{font:inherit;color:inherit}button{cursor:pointer}
+.btn,select,input{min-height:44px;border:1.5px solid var(--line);border-radius:14px;background:var(--bg);padding:8px 16px}
+.btn{font-weight:600}.btn.main{background:var(--blue);color:#fff;border-color:var(--blue)}
+:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.av{display:inline-grid;place-items:center;flex:none;width:40px;height:40px;border-radius:50%;color:#161a33;font:700 15px Gabarito,Figtree,sans-serif}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <style>
-.top{background:var(--panel)}.head{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding-block:16px}
-.head h1{font-size:22px;margin-right:auto}
-.msg{padding:14px 0;font-weight:600}.msg.bad{color:var(--red)}
-.board{display:grid;grid-template-columns:2fr 3fr;gap:40px;padding-block:20px 36px}
-.big{font-size:clamp(88px,15vw,176px);font-weight:700;line-height:.85;font-variant-numeric:tabular-nums}
-.read p{font-size:18px;max-width:30ch;margin-top:14px}
-.strips h2{font-size:16px;margin:0 0 6px}.strips h2+*{margin-bottom:18px}
-.strip{display:grid;grid-template-columns:150px 1fr 48px;gap:12px;align-items:center;width:100%;min-height:36px;padding:4px 8px;border:0;border-radius:4px;background:none;text-align:left;cursor:pointer}
-.strip:hover{background:color-mix(in srgb,var(--bg) 55%,transparent)}.strip[aria-pressed=true]{background:var(--bg);font-weight:600}
-.strip i{display:block;height:14px;background:var(--bar);min-width:2px}.strip b{text-align:right;font-variant-numeric:tabular-nums}
-.strip.hot i{background:var(--redbg)}
-@media(max-width:760px){.board{grid-template-columns:1fr;gap:26px}.strip{grid-template-columns:128px 1fr 40px;min-height:44px}}
+.top{background:var(--blue);color:#fff;border-radius:0 0 36px 36px}.head{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding-block:16px}
+.head>strong{margin-right:auto;font-size:18px}.top .btn,.top select{background:rgb(255 255 255/.14);border-color:transparent;color:#fff}.top .btn:hover{background:rgb(255 255 255/.26)}.top option{color:#161a33}
+.top .btn.main{background:var(--sun);color:var(--on)}.top .btn.main:hover{background:#ffe08f}
+.msg{padding:14px 0;font-weight:600}.top .msg.bad{background:var(--coral);color:var(--on);border-radius:14px;padding:12px 16px;margin-bottom:12px}
+.hero{padding-block:22px 40px}.hero h1{font-size:clamp(34px,5vw,52px)}#lead{font-size:18px;margin-top:10px;max-width:60ch}
+.road{position:relative;display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:20px;align-items:start}
+.road svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.road path{fill:none;stroke-linecap:round}.road .r1{stroke:rgb(255 255 255/.22);stroke-width:26}.road .r2{stroke:#fff;stroke-width:3;stroke-dasharray:2 14}
+.st{position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;border:0;background:none;padding:0 4px 8px;text-align:center;border-radius:20px}
+.st .num{display:grid;place-items:center;width:84px;height:84px;border-radius:50%;background:#fff;color:var(--on);font-size:36px;font-weight:700;transition:transform .2s}
+.st:hover .num{transform:scale(1.07)}.st.zero .num{background:#5c71e2;color:#fff}.st.last .num{background:var(--sun);color:var(--on)}.st[aria-pressed=true] .num{box-shadow:0 0 0 6px var(--coral)}
+.st strong{line-height:1.2}.avs{display:flex;flex-wrap:wrap;justify-content:center;padding-left:8px}.avs .av{width:32px;height:32px;font-size:12px;margin-left:-8px;border:2px solid var(--blue)}.avs .more{background:#fff}
+@media(min-width:761px){.st:nth-of-type(1){margin-top:104px}.st:nth-of-type(2){margin-top:52px}.st:nth-of-type(3){margin-top:82px}.st:nth-of-type(4){margin-top:24px}.st:nth-of-type(5){margin-top:4px}}
+@media(max-width:760px){.top{border-radius:0 0 26px 26px}.road{grid-template-columns:1fr;gap:18px}.st{display:grid;grid-template-columns:64px 1fr;gap:0 16px;text-align:left;align-items:center;padding:0}.st .num{width:64px;height:64px;font-size:28px;grid-row:1/3}.st strong{align-self:end}.st.zero strong{align-self:center;grid-row:1/3}.avs{justify-content:start;align-self:start;margin-top:4px}}
+.first .r2{animation:run 1.2s linear}.first .st{animation:pop .5s backwards cubic-bezier(.3,1.5,.6,1)}
+.first .st:nth-of-type(2){animation-delay:.12s}.first .st:nth-of-type(3){animation-delay:.24s}.first .st:nth-of-type(4){animation-delay:.36s}.first .st:nth-of-type(5){animation-delay:.48s}
+@keyframes pop{from{opacity:0;transform:scale(.7)}}@keyframes run{from{stroke-dashoffset:160}}
 </style>
 <div class="top"><div class="w">
-<div class="head"><h1>Pulpit rekrutacji</h1>
+<div class="head"><strong>Pulpit rekrutacji</strong>
 <select id="who" aria-label="Czyje rekrutacje" hidden></select>
-<span class="small mute" id="when" role="status"></span>
+<span class="small" id="when" role="status"></span>
 <button class="btn" id="refresh" type="button" hidden>Odśwież</button>
 <button class="btn" id="cfgb" type="button" aria-expanded="false" aria-controls="cfg">Arkusze</button>
 <button class="btn main" id="inst" type="button" hidden></button></div>
 <p class="msg" id="msg" role="status">Łączę z arkuszem…</p>
-<div class="board" id="board" hidden>
-<div class="read"><div class="big" id="n"></div><p id="lead"></p></div>
-<div class="strips"><h2>Rekrutacje</h2><div id="s1"></div><h2>Zapisane oferty</h2><div id="s2"></div></div>
-</div></div></div>
+<div class="hero" id="board" hidden><h1 id="n"></h1><p id="lead"></p><div class="road first" id="road"></div></div>
+</div></div>
 
 <style>
-#cfg{border-bottom:1px solid var(--line);padding-block:22px}#cfg form{display:grid;grid-template-columns:1fr 2fr auto;gap:10px;margin-top:14px;align-items:end}
+#cfg{padding-block:28px 6px}#cfg form{display:grid;grid-template-columns:1fr 2fr auto;gap:10px;margin-top:14px;align-items:end}
 label{font-weight:600;font-size:14px;display:block}label input{width:100%;margin-top:4px;font-weight:400;font-size:16px}
-#cfgl{display:grid;gap:8px;margin-top:14px}#cfgl div{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+#cfgl{display:grid;gap:8px;margin-top:14px}#cfgl div{display:flex;flex-wrap:wrap;gap:12px;align-items:center}#cfgm{color:light-dark(#b8321a,#ff9b82)}
 @media(max-width:760px){#cfg form{grid-template-columns:1fr}}
 </style>
 <section id="cfg" hidden><div class="w"><h2>Podłączone arkusze</h2>
 <p class="mute" style="margin-top:6px">Pulpit tylko czyta. Statusy zmienia asystent albo Ty, w arkuszu.</p>
 <div id="cfgl"></div>
 <form id="add"><label for="nm">Kandydat<input id="nm" autocomplete="off" required></label><label for="ln">Link do arkusza Google<input id="ln" autocomplete="off" required placeholder="https://docs.google.com/spreadsheets/d/…"></label><button class="btn main">Dodaj arkusz</button></form>
-<p class="msg bad" id="cfgm" role="status"></p></div></section>
+<p class="msg" id="cfgm" role="status"></p></div></section>
 
 <style>
-.dl{padding-block:34px 10px}.dl ol{list-style:none;margin:14px 0 0;padding:0;border-top:2px solid var(--ink)}
-.dl li button{display:grid;grid-template-columns:110px 1fr auto;gap:16px;align-items:baseline;width:100%;min-height:48px;padding:10px 4px;border:0;border-bottom:1px solid var(--line);background:none;text-align:left;cursor:pointer}
-.dl li button:hover{background:var(--panel)}.dl time{font-weight:600;font-variant-numeric:tabular-nums}.soon{color:var(--red)}
-@media(max-width:600px){.dl li button{grid-template-columns:84px 1fr}.dl li span:last-child{grid-column:2}}
+.dl{padding-block:36px 8px}#dll{list-style:none;margin:16px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:14px}
+#dll li{display:grid}#dll button{display:grid;grid-template-columns:62px 1fr;gap:2px 14px;align-content:start;border:0;border-radius:22px;background:var(--card);padding:16px;text-align:left;transition:transform .2s}
+#dll button:hover{transform:translateY(-3px)}#dll time{grid-row:1/4;display:grid;justify-items:center;align-content:center;gap:2px;background:var(--bg);border-radius:16px;min-height:74px;font-size:13px;font-weight:600}
+#dll .num{font-size:30px;font-weight:700}#dll .soon{background:var(--coral);color:var(--on)}#dll .soon time{background:#fff;color:var(--on)}#dll .soon .mute{color:var(--on)}#dll strong{font-size:17px;line-height:1.25}
+.pool{padding-block:34px 8px}.stack{display:flex;gap:4px;height:30px;margin:16px 0 14px}.stack i{border-radius:9px;min-width:9px}
+#s2{display:flex;flex-wrap:wrap;gap:8px}.chip{display:flex;align-items:center;gap:8px;min-height:44px;padding:6px 16px;border:1.5px solid var(--line);border-radius:99px;background:var(--bg);font-weight:500}
+.chip:hover{background:var(--card)}.chip[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}.chip i{width:14px;height:14px;border-radius:50%}
 </style>
 <section class="w dl" id="dl" hidden><h2>Najbliższe 14 dni</h2><ol id="dll"></ol><p class="mute" id="dln" style="margin-top:12px"></p></section>
+<section class="w pool" id="pool" hidden><h2 id="pt"></h2><div class="stack" id="stack" aria-hidden="true"></div><div id="s2"></div></section>
 
 <style>
-.ls{padding-block:30px 60px}.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:14px 0}.tools input{flex:1 1 240px}
-details{border-bottom:1px solid var(--line)}#rows{border-top:2px solid var(--ink)}
-summary{display:grid;grid-template-columns:2.2fr 130px 2fr 110px;gap:16px;padding:12px 4px;cursor:pointer;list-style:none;align-items:baseline}
-summary::-webkit-details-marker{display:none}summary:hover{background:var(--panel)}
-summary strong{display:block}summary .step{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.d{padding:6px 4px 24px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px 32px}
-.d>div{overflow-wrap:anywhere}.d h3{font:600 14px Inter,sans-serif;color:var(--mute);margin:0 0 4px}.d .full{grid-column:1/-1}.d p{white-space:pre-line;max-width:75ch}
-@media(max-width:760px){summary{grid-template-columns:1fr auto;gap:4px 12px}summary .step{grid-column:1/-1}summary>:nth-child(4):empty{display:none}}
+.ls{padding-block:36px 64px}#tabs{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.tools{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}.tools input{flex:1 1 240px}
+#rows{display:grid;gap:8px}details{border-radius:20px;background:var(--card)}
+summary{display:grid;grid-template-columns:40px 2fr 170px 2fr 110px;gap:14px;padding:12px 16px;cursor:pointer;list-style:none;align-items:center;border-radius:20px}
+summary::-webkit-details-marker{display:none}summary:hover strong{color:var(--link)}summary strong{display:block;font-size:17px;line-height:1.25}
+.step{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.pill{justify-self:start;border-radius:99px;padding:4px 12px;font-size:14px;font-weight:600;color:#161a33}.r{text-align:right}.r.soon{font-weight:700;color:light-dark(#b8321a,#ff9b82)}
+.d{padding:8px 20px 24px 70px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:18px 32px}
+.d>div{overflow-wrap:anywhere}.d h3{font:600 14px Figtree,sans-serif;color:var(--mute);margin:0 0 2px}.d .full{grid-column:1/-1}.d p{white-space:pre-line;max-width:75ch}
+@media(max-width:860px){summary{grid-template-columns:40px 1fr auto;gap:6px 12px}summary .pill,summary .step{grid-column:2/-1}summary .r{grid-column:3;grid-row:1}.d{padding-left:20px}}
 </style>
-<section class="w ls" id="ls" hidden><h2 id="lt"></h2>
+<section class="w ls" id="ls" hidden><h2 id="lt"></h2><div id="tabs"></div><p class="mute" id="an" style="margin-top:12px" hidden>Bez zmian od ponad 45 dni. Status w arkuszu zostaje, a wpis wróci sam, gdy coś się w nim zmieni.</p>
 <div class="tools"><input id="q" type="search" placeholder="Szukaj firmy, stanowiska, notatki" aria-label="Szukaj">
 <select id="path" aria-label="Ścieżka"></select>
-<select id="sort" aria-label="Kolejność"><option value="new">Ostatnio zmienione</option><option value="due">Najbliższy termin</option><option value="old">Najdłuższa cisza</option><option value="az">Firma A-Z</option></select>
-<button class="btn" id="all" type="button">Pokaż wszystko</button></div>
+<select id="sort" aria-label="Kolejność"><option value="new">Ostatnio zmienione</option><option value="due">Najbliższy termin</option><option value="old">Najdłuższa cisza</option><option value="az">Firma A-Z</option></select></div>
 <div id="rows"></div><button class="btn" id="more" type="button" style="margin-top:16px" hidden></button></section>
 
 <script>
@@ -97,9 +103,14 @@ const firm=s=>plain(s).replace(/\(.*?\)/g,' ').replace(/\b(sp\.? z o\.? ?o\.?|s\
 const ACT=[['wyslane','CV wysłane'],['odp','Odpowiedź'],['rozm','Rozmowy i zadania'],['czeka','Czeka na decyzję'],['oferta','Oferta złożona']];
 const POOL=[['plan','Do wysłania'],['cv','CV gotowe'],['dec','Do decyzji'],['kol','W kolejce'],['poza','Poza filtrem'],['nie','Nieaktualne']];
 const END=[['odrz','Odrzucone'],['rez','Rezygnacja']];
-const NAME=Object.fromEntries([...ACT,...POOL,...END]);
-const GROUP={akt:['Rekrutacje w toku',ACT],all:['Wszystko',[...ACT,...POOL,...END]]};
+const ARCH=['arch','Archiwum'],OLD=45;
+const NAME=Object.fromEntries([...ACT,...POOL,...END,ARCH]);
+const GROUP={akt:['Rekrutacje w toku',ACT],all:['Wszystko',[...ACT,...POOL,...END,ARCH]]};
 const ST={'CV wysłane':'wyslane','Odpowiedź':'odp','In Progress':'rozm','Oczekuje na decyzję':'czeka','Oferta złożona':'oferta','Odrzucone':'odrz','Rezygnacja':'rez'};
+const COL={wyslane:'#b9c8ff',odp:'#8fe0f0',rozm:'#ffd25e',czeka:'#e0c3ff',oferta:'#8ee6b0',plan:'#ff8263',cv:'#ffd25e',dec:'#8fa4ff',kol:'#b9c8ff',poza:'#c9cedd',nie:'#dcdfe8',odrz:'#d5d9e6',rez:'#d5d9e6',arch:'#d5d9e6'};
+const AV=['#ffb8a6','#ffd98a','#a9e8c4','#a5dcf5','#c2caff','#e6c4ff','#ffc0dc','#d8e59a'];
+const av=f=>{const w=String(f||'?').replace(/[^\p{L}\p{N} ]/gu,' ').trim().split(/\s+/),k=[...firm(f)].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7);
+ const e=h('span',{className:'av',title:f||''},((w[0]?.[0]||'?')+(w[1]?.[0]||w[0]?.[1]||'')).toUpperCase());e.setAttribute('aria-hidden','true');e.style.background=AV[k%8];return e};
 const step=r=>String(r.kolejny_krok||'').replace(/^(JA|FIRMA):\s*/,'');
 function cat(r){if(ST[r.status])return ST[r.status];const s=step(r);
  if(s==='Nieaktualna'||/^brak\b.*(wygas|nieaktywn)/i.test(s))return'nie';if(s==='Poza filtrem')return'poza';if(s==='Aplikuj (plan)')return'plan';
@@ -137,16 +148,27 @@ async function load(){const t=cur();if(!t||!mcp||busy)return;busy=true;$('refres
   const miss=[],opt=async n=>{try{return(await grid(t.arkusz,n)).rows}catch(e){miss.push(n);return[]}};
   const roz=await opt('Rozmowy'),kon=await opt('Kontakty'),dok=await opt('Dokumenty');
   if(cur()!==t)return;
-  a.rows.forEach((r,i)=>{r.i=i;r.c=cat(r);r.t=date(r.termin);r.z=date(r.ostatnia_zmiana)||date(r.data_aplikacji);r.w=date(r.wygasa);r.k=firm(r.firma)+'|'+plain(r.stanowisko);r.s=plain(Object.values(r).filter(x=>typeof x==='string').join(' '))});
+  a.rows.forEach((r,i)=>{r.i=i;r.c=cat(r);r.t=date(r.termin);r.z=date(r.ostatnia_zmiana)||date(r.data_aplikacji);r.w=date(r.wygasa);r.o=r.c;const last=Math.max(...[r.z,r.t,r.w].filter(Boolean));if(!END.some(([k])=>k===r.c)&&last>0&&-diff(new Date(last))>OLD)r.c='arch';r.k=firm(r.firma)+'|'+plain(r.stanowisko);r.s=plain(Object.values(r).filter(x=>typeof x==='string').join(' '))});
   data={rows:a.rows,roz,kon,dok};stamp=new Date();say(miss.length?'Nie udało się wczytać kart: '+miss.join(', ')+'. Reszta jest aktualna.':'',miss.length)}
  catch(e){if(DROP.includes(e.code))data=null;say((ERR[e.code]||'Nie udało się wczytać arkusza. Spróbuj odświeżyć za chwilę.')+(data?' Widzisz poprzednie dane.':''),true)}
  finally{busy=false;$('refresh').disabled=false;draw();if(cur()!==t)load()}}
 
 const inF=(r,f)=>GROUP[f]?GROUP[f][1].some(([k])=>k===r.c):r.c===f;
-function strip(box,list){const n=k=>data.rows.filter(r=>r.c===k).length,max=Math.max(1,...list.map(([k])=>n(k)));
- box.replaceChildren(...list.map(([k,t])=>{const b=h('button',{className:'strip'+(k==='plan'||k==='oferta'?' hot':''),type:'button',onclick:()=>{S.f=S.f===k?'akt':k;S.lim=60;draw();$('ls').scrollIntoView({block:'start'})}},t,h('span',{},h('i')),h('b',{},String(n(k))));
-  b.setAttribute('aria-pressed',S.f===k);b.querySelector('i').style.width=n(k)/max*100+'%';if(!n(k))b.querySelector('i').style.visibility='hidden';return b}))}
-function due(){const o=[];for(const r of data.rows){if(['odrz','rez','nie','poza'].includes(r.c))continue;
+const cnt=k=>data.rows.filter(r=>r.c===k).length;
+const pick=k=>{S.f=k;S.lim=60;draw();$('ls').scrollIntoView({block:'start'})};
+function road(){const first=!$('road').children.length,NS='http://www.w3.org/2000/svg',g=document.createElementNS(NS,'svg');g.setAttribute('aria-hidden','true');
+ for(const c of['r1','r2']){const p=document.createElementNS(NS,'path');p.setAttribute('class',c);g.append(p)}
+ $('road').replaceChildren(g,...ACT.map(([k,t],i)=>{const a=data.rows.filter(r=>r.c===k).sort((x,y)=>(y.z||0)-(x.z||0)),b=h('button',{className:'st'+(a.length?'':' zero')+(i===4?' last':''),type:'button',onclick:()=>pick(S.f===k?'akt':k)},h('span',{className:'num'},String(a.length)),h('strong',{},t));
+  if(a.length)b.append(h('span',{className:'avs'},...a.slice(0,a.length>5?4:5).map(r=>av(r.firma)),a.length>5?h('span',{className:'av more'},'+'+(a.length-4)):null));b.setAttribute('aria-pressed',S.f===k);return b}));
+ trace();if(first)setTimeout(()=>$('road').classList.remove('first'),1600)}
+function trace(){const o=$('road'),B=o.getBoundingClientRect(),P=[...o.querySelectorAll('.num')].map(e=>{let x=e.offsetWidth/2,y=x;for(let n=e;n&&n!==o;n=n.offsetParent){x+=n.offsetLeft;y+=n.offsetTop}return[x,y]});if(!P.length||!B.width)return;
+ const wide=P[4][0]-P[0][0]>50;let d=`M${P[0]}`;for(let i=1;i<P.length;i++){const[a,b]=P[i-1],[x,y]=P[i],m=(a+x)/2,v=(b+y)/2;d+=wide?`C${m},${b} ${m},${y} ${x},${y}`:`C${a},${v} ${x},${v} ${x},${y}`}
+ o.querySelectorAll('path').forEach(p=>p.setAttribute('d',d))}
+const ro=new ResizeObserver(trace);ro.observe($('road'));
+function chip(k,t,n,dot){const b=h('button',{className:'chip',type:'button',onclick:()=>pick(k)},dot?h('i'):null,t,h('b',{},String(n)));if(dot)b.firstChild.style.background=COL[k];b.setAttribute('aria-pressed',S.f===k);return b}
+function pool(){const L=POOL.map(([k,t])=>[k,t,cnt(k)]).filter(x=>x[2]),n=L.reduce((a,x)=>a+x[2],0);$('pt').textContent=pl(n,'zapisana oferta','zapisane oferty','zapisanych ofert');
+ $('stack').replaceChildren(...L.map(([k,,c])=>{const i=h('i');i.style.cssText=`flex:${c} 1 0;background:${COL[k]}`;return i}));$('s2').replaceChildren(...L.map(([k,t,c])=>chip(k,t,c,1)));$('pool').hidden=!n}
+function due(){const o=[];for(const r of data.rows){if(['odrz','rez','nie','poza','arch'].includes(r.c))continue;
   for(const[d,w]of[[r.t,step(r)||'Termin'],[r.w,'Nabór się kończy']])if(d&&diff(d)>=0&&diff(d)<=14&&!(w==='Nabór się kończy'&&(r.c==='kol'||ACT.some(([k])=>k===r.c)||(r.t&&diff(r.t)===diff(d)))))o.push({r,d,w})}
  return o.sort((a,b)=>a.d-b.d)}
 function field(t,v,full){return v?h('div',{className:full?'full':''},h('h3',{},t),typeof v==='string'?h('p',{},v):v):null}
@@ -157,26 +179,27 @@ function body(r){const f=firm(r.firma),mine=x=>firm(x.firma)===f,link=/^https:\/
   field('Osoby w firmie',lst(data.kon.filter(mine),x=>j(x.osoba,x.rola,x.email)+(x.uwagi?': '+x.uwagi:''))),
   field('Rozmowy z firmą',lst(data.roz.filter(mine),x=>j(dt(x.data),x.etap,x.z_kim,x.wynik)+(x.notatki?': '+x.notatki:''))),
   field('Dokumenty',lst(data.dok.filter(x=>mine(x)&&plain(x.stanowisko)===plain(r.stanowisko)),x=>j(x.rodzaj,x.jezyk,dt(x.data))+(x.folder?'\n'+x.folder:''))))}
-function row(r){const id=r.k+r.i,q=r.z?-diff(r.z):0,live=ACT.some(([k])=>k===r.c),fut=r.t&&diff(r.t)>=0;
- const d=h('details',{},h('summary',{},h('span',{},h('strong',{},r.firma||'Bez nazwy'),r.stanowisko),h('span',{className:'small'},NAME[r.c]),h('span',{className:'small step'},step(r)),
-  h('span',{className:'small'+(fut&&diff(r.t)<2?' soon':'')},fut?near(r.t):live&&q>6?'cisza '+pl(q,'dzień','dni','dni'):r.z?show(r.z):'')));
+const pill=c=>{const e=h('span',{className:'pill'},NAME[c]);e.style.background=COL[c];return e};
+function row(r){const id=r.k+r.i,q=r.z?-diff(r.z):0,live=ACT.some(([k])=>k===r.o),fut=r.t&&diff(r.t)>=0;
+ const d=h('details',{},h('summary',{},av(r.firma),h('span',{},h('strong',{},r.firma||'Bez nazwy'),r.stanowisko),pill(r.o),h('span',{className:'small step'},step(r)),
+  h('span',{className:'small r'+(fut&&diff(r.t)<2?' soon':'')},fut?near(r.t):live&&q>6?'cisza '+pl(q,'dzień','dni','dni'):r.z?show(r.z):'')));
  d.dataset.id=id;d.ontoggle=()=>{if(d.open&&!d.children[1])d.append(body(r));S.open=S.open.filter(x=>x!==id);if(d.open)S.open.push(id)};if(S.open.includes(id))d.open=true;return d}
 function list(){const q=plain(S.q),T=x=>x?+x:0;let a=data.rows.filter(r=>inF(r,S.f)&&(!S.path||r.sciezka===S.path)&&(!q||r.s.includes(q)));
  const up=r=>r.t&&diff(r.t)>=0?+r.t:Infinity;
  a.sort(S.sort==='az'?(x,y)=>x.firma.localeCompare(y.firma,'pl'):S.sort==='due'?(x,y)=>up(x)===up(y)?0:up(x)-up(y):S.sort==='old'?(x,y)=>(T(x.z)||Infinity)===(T(y.z)||Infinity)?0:(T(x.z)||Infinity)-(T(y.z)||Infinity):(x,y)=>T(y.z)-T(x.z));
- $('lt').textContent=(GROUP[S.f]?.[0]||NAME[S.f])+': '+a.length;$('all').textContent=S.f==='all'?'Tylko w toku':'Pokaż wszystko';
+ $('an').hidden=S.f!=='arch';$('lt').textContent=(GROUP[S.f]?.[0]||NAME[S.f])+': '+a.length;$('tabs').replaceChildren(chip('akt','W toku',ACT.reduce((n,[k])=>n+cnt(k),0)),...END.map(([k,t])=>chip(k,t,cnt(k))),chip(...ARCH,cnt('arch')),chip('all','Wszystko',data.rows.length));
  $('rows').replaceChildren(...(a.length?a.slice(0,S.lim).map(row):[h('p',{className:'mute',style:'padding:18px 4px'},'Nic tu nie ma. Zmień wyszukiwanie albo etap.')]));
  $('more').hidden=a.length<=S.lim;$('more').textContent='Pokaż kolejne '+Math.min(60,a.length-S.lim)}
 function draw(){const t=cur();$('who').hidden=trk.length<2;$('who').replaceChildren(...trk.map(x=>h('option',{value:x.id},x.nazwa)));if(t)$('who').value=t.id;
  $('refresh').hidden=!t||!mcp;$('when').textContent=data&&stamp?'Stan z '+stamp.toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'}):'';
  $('cfg').hidden=!S.cfg;$('cfgb').setAttribute('aria-expanded',S.cfg);
  $('cfgl').replaceChildren(...trk.map(x=>h('div',{},h('strong',{},x.nazwa),h('a',{href:'https://docs.google.com/spreadsheets/d/'+x.arkusz,target:'_blank',rel:'noopener'},'Otwórz arkusz'),h('button',{className:'btn',type:'button',onclick:async()=>{try{await db.doc('trackery/'+x.id).delete()}catch(e){$('cfgm').textContent='Nie udało się odłączyć arkusza.'}}},'Odłącz'))));
- for(const i of['board','dl','ls'])$(i).hidden=!data;if(!data)return;
+ for(const i of['board','dl','ls','pool'])$(i).hidden=!data;if(!data)return;
  const act=data.rows.filter(r=>inF(r,'akt')),D=due(),wk=D.filter(x=>diff(x.d)<=7).length,dec=data.rows.filter(r=>r.c==='dec').length;
- $('n').textContent=act.length;$('lead').textContent=`${pl(act.length,'rekrutacja','rekrutacje','rekrutacji').replace(/^\d+ /,'')} w toku. W ciągu 7 dni: ${pl(wk,'termin','terminy','terminów')}. Na Twoją decyzję: ${pl(dec,'oferta','oferty','ofert')}.`;
- strip($('s1'),[...ACT,...END]);strip($('s2'),POOL);
- $('dll').replaceChildren(...D.slice(0,12).map(({r,d,w})=>h('li',{},h('button',{type:'button',onclick:()=>{S.f='all';S.q=r.firma;S.path='';$('q').value=r.firma;S.open=[r.k+r.i];list();$('ls').scrollIntoView({block:'start'})}},h('time',{className:diff(d)<2?'soon':''},near(d)),h('span',{},h('strong',{},r.firma),', '+r.stanowisko),h('span',{className:'small mute'},w.length>60?w.slice(0,58)+'…':w)))));
- $('dln').textContent=D.length?D.length>12?'Kolejne: '+(D.length-12)+'. Zobaczysz je na liście po wybraniu „Najbliższy termin”.':'':'Brak terminów w najbliższych dwóch tygodniach.';
+ $('n').textContent=pl(act.length,'rekrutacja','rekrutacje','rekrutacji')+' w toku';$('lead').textContent=`W ciągu 7 dni masz ${pl(wk,'termin','terminy','terminów')}. Na Twoją decyzję czeka ${pl(dec,'oferta','oferty','ofert')}.`;
+ road();pool();
+ $('dll').replaceChildren(...D.slice(0,8).map(({r,d,w})=>h('li',{},h('button',{type:'button',className:diff(d)<2?'soon':'',onclick:()=>{S.f='all';S.q=r.firma;S.path='';$('q').value=r.firma;S.open=[r.k+r.i];draw();$('ls').scrollIntoView({block:'start'})}},h('time',{},h('span',{},diff(d)<2?near(new Date(d.getFullYear(),d.getMonth(),d.getDate())):d.toLocaleDateString('pl-PL',{weekday:'short'})),h('span',{className:'num'},String(d.getDate())),h('span',{},d.hour?d.toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'}):d.toLocaleDateString('pl-PL',{month:'short'}))),h('strong',{},r.firma),h('span',{className:'small'},r.stanowisko),h('span',{className:'small mute step'},w==='Aplikuj (plan)'?'Wyślij aplikację':w)))));
+ $('dln').textContent=D.length?D.length>8?'Kolejne: '+(D.length-8)+'. Zobaczysz je na liście po wybraniu „Najbliższy termin”.':'':'Brak terminów w najbliższych dwóch tygodniach.';
  const ps=[...new Set(data.rows.map(r=>r.sciezka).filter(Boolean))].sort();if(S.path&&!ps.includes(S.path))S.path='';
  $('path').replaceChildren(h('option',{value:''},'Wszystkie ścieżki'),...ps.map(p=>h('option',{value:p},p)));$('path').value=S.path;$('path').hidden=!ps.length;$('sort').value=S.sort;list();
  desktop?.app?.dock.setBadge(String(D.filter(x=>diff(x.d)<2).length||'')).catch(()=>{})}
@@ -184,14 +207,15 @@ function draw(){const t=cur();$('who').hidden=trk.length<2;$('who').replaceChild
 $('refresh').onclick=load;$('cfgb').onclick=()=>{S.cfg=!S.cfg;$('cfg').hidden=!S.cfg;$('cfgb').setAttribute('aria-expanded',S.cfg)};
 $('who').onchange=e=>{S.sel=e.target.value;try{localStorage.setItem('pulpit-kto',S.sel)}catch(x){}data=null;S.open=[];S.f='akt';S.path='';S.q=$('q').value='';draw();load()};
 $('q').oninput=e=>{S.q=e.target.value;S.lim=60;list()};$('path').onchange=e=>{S.path=e.target.value;list()};$('sort').onchange=e=>{S.sort=e.target.value;list()};
-$('all').onclick=()=>{S.f=S.f==='all'?'akt':'all';S.lim=60;draw()};$('more').onclick=()=>{S.lim+=60;list()};
+$('more').onclick=()=>{S.lim+=60;list()};
 for(const i of['nm','ln'])$(i).oninput=e=>S[i]=e.target.value;
 $('add').onsubmit=async e=>{e.preventDefault();const m=/\/d\/([\w-]{20,})/.exec($('ln').value)||/^([\w-]{20,})$/.exec($('ln').value.trim()),n=$('nm').value.trim();
  if(!m||!n){$('cfgm').textContent='To nie wygląda na link do arkusza Google.';return}if(!db){$('cfgm').textContent='Tutaj nie da się zapisać. Otwórz pulpit w Claude.';return}
  try{await db.doc('trackery/t'+Date.now().toString(36)).set({nazwa:n,arkusz:m[1]});$('cfgm').textContent='';$('nm').value=$('ln').value=S.nm=S.ln='';S.cfg=false;draw()}catch(x){$('cfgm').textContent='Nie udało się zapisać arkusza. Spróbuj jeszcze raz.'}};
 
-function icon(){const c=h('canvas',{width:256,height:256}),x=c.getContext('2d');x.fillStyle='#111416';x.beginPath();x.roundRect(12,12,232,232,52);x.fill();
- [['#d5dbe0',62,132],['#d5dbe0',110,96],['#e8251a',158,64]].forEach(([k,y,w])=>{x.fillStyle=k;x.fillRect(58,y,w,30)});return c.toDataURL('image/png')}
+function icon(){const c=h('canvas',{width:256,height:256}),x=c.getContext('2d');x.fillStyle='#2b45d4';x.beginPath();x.roundRect(12,12,232,232,52);x.fill();
+ x.strokeStyle='#fff';x.lineWidth=16;x.lineCap='round';x.beginPath();x.moveTo(66,184);x.bezierCurveTo(130,184,100,84,184,80);x.stroke();
+ for(const[X,Y,R,k]of[[66,184,24,'#fff'],[118,136,24,'#ff8263'],[186,80,34,'#ffd25e']]){x.fillStyle=k;x.beginPath();x.arc(X,Y,R,0,7);x.fill()}return c.toDataURL('image/png')}
 async function app(){desktop=await claude.use('desktop');if(!desktop)return;if(desktop.app){desktop.app.dock.setIcon(icon()).catch(()=>{});if(data)draw();return}
  const b=$('inst'),set=s=>{if(s==='available'||s==='installed'&&desktop.install.open){b.textContent=s==='installed'?'Otwórz aplikację':'Zainstaluj na komputerze';b.hidden=false;b.onclick=()=>desktop.install[s==='installed'?'open':'request']().then(r=>{if(r==='installed')set(r)}).catch(()=>{})}else b.hidden=true};
  set(await desktop.install.state())}

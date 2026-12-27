@@ -112,12 +112,23 @@ def step(r):
     """Kolejny krok bez oznaczenia, czyj to ruch ("JA: Kolejka" = "Kolejka")."""
     return re.sub(r"^(JA|FIRMA):\s*", "", r.get("kolejny_krok") or "").strip()
 
+ARCHIWUM = 45  # dni bez zmian; status w arkuszu zostaje, wpis wraca po każdej zmianie
+
+def archived(r, today):
+    """Otwarty wpis bez zmian dłużej niż ARCHIWUM dni. Przyszły lub niedawny termin go zatrzymuje; bez żadnej daty nie wiadomo."""
+    if r.get("status") in ZAMKNIETE:
+        return False
+    days = [d for d in (date(r.get(k)) for k in ("ostatnia_zmiana", "termin", "wygasa")) if d]
+    if not date(r.get("ostatnia_zmiana")) and date(r.get("data_aplikacji")):
+        days.append(date(r["data_aplikacji"]))
+    return bool(days) and (today - max(days)).days > ARCHIWUM
+
 def followups(rows, today, days):
     out = []
     for r in rows:
         last = date(r.get("ostatnia_zmiana")) or date(r.get("data_aplikacji"))
         st = r.get("status")
-        if st not in ("CV wysłane", "Odpowiedź", "In Progress", "Oczekuje na decyzję") or not last:
+        if st not in ("CV wysłane", "Odpowiedź", "In Progress", "Oczekuje na decyzję") or not last or archived(r, today):
             continue
         if not r.get("kontakt"):
             continue  # bez człowieka po drugiej stronie nie ma adresata
@@ -132,7 +143,7 @@ def followups(rows, today, days):
 def focus(rows, today, n=5):
     items = []
     for r in rows:
-        if r.get("status") in ZAMKNIETE:
+        if r.get("status") in ZAMKNIETE or archived(r, today):
             continue
         if step(r) in ("Aplikuj (plan)", "Kolejka", "Nieaktualna", "Poza filtrem") and r.get("status") in STATUSY[:2]:
             continue  # ma własny plan (plan.py wysylka); nie wypycha rozmów z fokusów

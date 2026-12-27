@@ -4,7 +4,7 @@
    | wysylka <tracker.csv> <profil.json> [--dzis D] - rozkład aplikacji na dni
 Oferty: wynik `tracker.py duplikaty` z polami priorytet (0-3, wstępnie po liście) i wygasa."""
 import argparse, datetime as dt, json, os, sys
-from tracker import compare, date, read, step, write
+from tracker import archived, compare, date, read, step, write
 
 DOMYSLNE = {"limit_ofert": 10, "wysylka_dziennie": 5, "dni_wysylki": [1, 2, 3, 4, 5], "limit_nowych_cv": 5, "limit_sprawdzen": 10}
 STARA = 60  # wynik starszy, bez terminu naboru, nie wyprzedza świeżych
@@ -51,7 +51,7 @@ def fresh(offers, today):
 
 def run(rows, offers, z, today):
     """Zapisywane jest wszystko; limit dotyczy tylko tego, co otwieramy w tym przebiegu."""
-    queue = [r for r in rows if step(r) == KOLEJKA and r.get("status") in OTWARTE and not expired(r, today)]
+    queue = [r for r in rows if step(r) == KOLEJKA and r.get("status") in OTWARTE and not expired(r, today) and not archived(r, today)]
     pool = queue + fresh(offers, today)
     live = sorted((o for o in pool if prio(o) > 0), key=lambda o: order(o, today))
     return live[:z["limit_ofert"]], live[z["limit_ofert"]:]
@@ -63,7 +63,7 @@ def to_save(offers, today):
 
 def state(rows, offers, z, today):
     """Stan zapisanych nieobsłużonych: najpierw za darmo (data, dzisiejsza lista), otwieranie tylko dla reszty."""
-    rows = [r for r in rows if r.get("status") in OTWARTE and step(r) not in (NIEAKTUALNA, SLABA)]
+    rows = [r for r in rows if r.get("status") in OTWARTE and step(r) not in (NIEAKTUALNA, SLABA) and not archived(r, today)]
     gone = [r for r in rows if expired(r, today)]
     alive = [r for r in rows if not expired(r, today)]
     seen = [r for r in alive if any(compare(o, [r])[0] == "duplikat" for o in offers if not expired(o, today) and not unsure(o))]
@@ -81,7 +81,7 @@ def brief(rows):
 
 def schedule(rows, z, today):
     """Rozkłada od nowa wszystkie niewysłane, więc zaległe z wczoraj nie dokładają się ponad limit."""
-    todo = sorted((r for r in planned(rows) if not expired(r, today)), key=lambda r: order(r, today))
+    todo = sorted((r for r in planned(rows) if not expired(r, today) and not archived(r, today)), key=lambda r: order(r, today))
     left = z["wysylka_dziennie"] - sum(date(r.get("data_aplikacji")) == today for r in rows)
     day, plan, risk = today, {}, []
     for r in todo:
@@ -114,7 +114,7 @@ def main():
         res = {"do_przeczytania": brief(now), "w_kolejce": len(later), "do_zapisania": len(save), "plik": path,
                "poza_filtrem": sum(r["kolejny_krok"] == SLABA for r in save),
                "do_potwierdzenia": sum(POTWIERDZ in r["uwagi"] for r in save),
-               "pominiete_wygasle": sum(expired(o, today) for o in offers), "czeka_na_wysylke": len(planned(rows))}
+               "pominiete_wygasle": sum(expired(o, today) for o in offers), "czeka_na_wysylke": sum(not archived(r, today) for r in planned(rows))}
     print(json.dumps(res, ensure_ascii=False, indent=1))
 
 if __name__ == "__main__":

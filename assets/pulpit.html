@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pulpit rekrutacji</title>
+<meta name="claude:search" content="Pulpit rekrutacji: dashboard kandydata czytany na żywo z arkusza Google. Pokazuje, na jakim etapie są rekrutacje, najbliższe terminy, zapisane oferty oraz szczegóły każdej aplikacji. Można go zainstalować jako aplikację na komputerze.">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#16191c);--ink:light-dark(#111416,#f1f4f6);--mute:light-dark(#525c64,#a5b0b8);--panel:light-dark(#d5dbe0,#262c31);--line:light-dark(#c3cbd1,#3a4249);--bar:light-dark(#111416,#e4e9ed);--red:light-dark(#d01f14,#ff6a5c);--redbg:light-dark(#e8251a,#c9261b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:"Inter Tight",Inter,sans-serif;line-height:1.05;margin:0;letter-spacing:-.01em}
+h2{font-size:24px}p{margin:0}a{color:inherit;text-underline-offset:3px}
+.w{max-width:1240px;margin:0 auto;padding:0 20px}
+.mute{color:var(--mute)}.small{font-size:14px}
+button,select,input{font:inherit;color:inherit}
+.btn,select,input{min-height:44px;border:1px solid var(--line);border-radius:4px;background:var(--bg);padding:8px 14px}
+.btn{cursor:pointer;font-weight:600}.btn.main{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{background:var(--panel)}.head{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding-block:16px}
+.head h1{font-size:22px;margin-right:auto}
+.msg{padding:14px 0;font-weight:600}.msg.bad{color:var(--red)}
+.board{display:grid;grid-template-columns:2fr 3fr;gap:40px;padding-block:20px 36px}
+.big{font-size:clamp(88px,15vw,176px);font-weight:700;line-height:.85;font-variant-numeric:tabular-nums}
+.read p{font-size:18px;max-width:30ch;margin-top:14px}
+.strips h2{font-size:16px;margin:0 0 6px}.strips h2+*{margin-bottom:18px}
+.strip{display:grid;grid-template-columns:150px 1fr 48px;gap:12px;align-items:center;width:100%;min-height:36px;padding:4px 8px;border:0;border-radius:4px;background:none;text-align:left;cursor:pointer}
+.strip:hover{background:color-mix(in srgb,var(--bg) 55%,transparent)}.strip[aria-pressed=true]{background:var(--bg);font-weight:600}
+.strip i{display:block;height:14px;background:var(--bar);min-width:2px}.strip b{text-align:right;font-variant-numeric:tabular-nums}
+.strip.hot i{background:var(--redbg)}
+@media(max-width:760px){.board{grid-template-columns:1fr;gap:26px}.strip{grid-template-columns:128px 1fr 40px;min-height:44px}}
+</style>
+<div class="top"><div class="w">
+<div class="head"><h1>Pulpit rekrutacji</h1>
+<select id="who" aria-label="Czyje rekrutacje" hidden></select>
+<span class="small mute" id="when" role="status"></span>
+<button class="btn" id="refresh" type="button" hidden>Odśwież</button>
+<button class="btn" id="cfgb" type="button" aria-expanded="false" aria-controls="cfg">Arkusze</button>
+<button class="btn main" id="inst" type="button" hidden></button></div>
+<p class="msg" id="msg" role="status">Łączę z arkuszem…</p>
+<div class="board" id="board" hidden>
+<div class="read"><div class="big" id="n"></div><p id="lead"></p></div>
+<div class="strips"><h2>Rekrutacje</h2><div id="s1"></div><h2>Zapisane oferty</h2><div id="s2"></div></div>
+</div></div></div>
+
+<style>
+#cfg{border-bottom:1px solid var(--line);padding-block:22px}#cfg form{display:grid;grid-template-columns:1fr 2fr auto;gap:10px;margin-top:14px;align-items:end}
+label{font-weight:600;font-size:14px;display:block}label input{width:100%;margin-top:4px;font-weight:400;font-size:16px}
+#cfgl{display:grid;gap:8px;margin-top:14px}#cfgl div{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+@media(max-width:760px){#cfg form{grid-template-columns:1fr}}
+</style>
+<section id="cfg" hidden><div class="w"><h2>Podłączone arkusze</h2>
+<p class="mute" style="margin-top:6px">Pulpit tylko czyta. Statusy zmienia asystent albo Ty, w arkuszu.</p>
+<div id="cfgl"></div>
+<form id="add"><label for="nm">Kandydat<input id="nm" autocomplete="off" required></label><label for="ln">Link do arkusza Google<input id="ln" autocomplete="off" required placeholder="https://docs.google.com/spreadsheets/d/…"></label><button class="btn main">Dodaj arkusz</button></form>
+<p class="msg bad" id="cfgm" role="status"></p></div></section>
+
+<style>
+.dl{padding-block:34px 10px}.dl ol{list-style:none;margin:14px 0 0;padding:0;border-top:2px solid var(--ink)}
+.dl li button{display:grid;grid-template-columns:110px 1fr auto;gap:16px;align-items:baseline;width:100%;min-height:48px;padding:10px 4px;border:0;border-bottom:1px solid var(--line);background:none;text-align:left;cursor:pointer}
+.dl li button:hover{background:var(--panel)}.dl time{font-weight:600;font-variant-numeric:tabular-nums}.soon{color:var(--red)}
+@media(max-width:600px){.dl li button{grid-template-columns:84px 1fr}.dl li span:last-child{grid-column:2}}
+</style>
+<section class="w dl" id="dl" hidden><h2>Najbliższe 14 dni</h2><ol id="dll"></ol><p class="mute" id="dln" style="margin-top:12px"></p></section>
+
+<style>
+.ls{padding-block:30px 60px}.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:14px 0}.tools input{flex:1 1 240px}
+details{border-bottom:1px solid var(--line)}#rows{border-top:2px solid var(--ink)}
+summary{display:grid;grid-template-columns:2.2fr 130px 2fr 110px;gap:16px;padding:12px 4px;cursor:pointer;list-style:none;align-items:baseline}
+summary::-webkit-details-marker{display:none}summary:hover{background:var(--panel)}
+summary strong{display:block}summary .step{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.d{padding:6px 4px 24px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px 32px}
+.d>div{overflow-wrap:anywhere}.d h3{font:600 14px Inter,sans-serif;color:var(--mute);margin:0 0 4px}.d .full{grid-column:1/-1}.d p{white-space:pre-line;max-width:75ch}
+@media(max-width:760px){summary{grid-template-columns:1fr auto;gap:4px 12px}summary .step{grid-column:1/-1}summary>:nth-child(4):empty{display:none}}
+</style>
+<section class="w ls" id="ls" hidden><h2 id="lt"></h2>
+<div class="tools"><input id="q" type="search" placeholder="Szukaj firmy, stanowiska, notatki" aria-label="Szukaj">
+<select id="path" aria-label="Ścieżka"></select>
+<select id="sort" aria-label="Kolejność"><option value="new">Ostatnio zmienione</option><option value="due">Najbliższy termin</option><option value="old">Najdłuższa cisza</option><option value="az">Firma A-Z</option></select>
+<button class="btn" id="all" type="button">Pokaż wszystko</button></div>
+<div id="rows"></div><button class="btn" id="more" type="button" style="margin-top:16px" hidden></button></section>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const h=(t,p={},...c)=>{const e=document.createElement(t);for(const k in p)k in e?e[k]=p[k]:e.setAttribute(k,p[k]);e.append(...c.filter(x=>x!=null&&x!==''));return e};
+const plain=s=>String(s||'').toLowerCase().replace(/ł/g,'l').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').trim();
+const firm=s=>plain(s).replace(/\(.*?\)/g,' ').replace(/\b(sp\.? z o\.? ?o\.?|s\.a\.|gmbh|ltd|inc|poland|polska|group|sa)(?=\W|$)/g,' ').replace(/[^a-z0-9]/g,'');
+const ACT=[['wyslane','CV wysłane'],['odp','Odpowiedź'],['rozm','Rozmowy i zadania'],['czeka','Czeka na decyzję'],['oferta','Oferta złożona']];
+const POOL=[['plan','Do wysłania'],['cv','CV gotowe'],['dec','Do decyzji'],['kol','W kolejce'],['poza','Poza filtrem'],['nie','Nieaktualne']];
+const END=[['odrz','Odrzucone'],['rez','Rezygnacja']];
+const NAME=Object.fromEntries([...ACT,...POOL,...END]);
+const GROUP={akt:['Rekrutacje w toku',ACT],all:['Wszystko',[...ACT,...POOL,...END]]};
+const ST={'CV wysłane':'wyslane','Odpowiedź':'odp','In Progress':'rozm','Oczekuje na decyzję':'czeka','Oferta złożona':'oferta','Odrzucone':'odrz','Rezygnacja':'rez'};
+const step=r=>String(r.kolejny_krok||'').replace(/^(JA|FIRMA):\s*/,'');
+function cat(r){if(ST[r.status])return ST[r.status];const s=step(r);
+ if(s==='Nieaktualna'||/^brak\b.*(wygas|nieaktywn)/i.test(s))return'nie';if(s==='Poza filtrem')return'poza';if(s==='Aplikuj (plan)')return'plan';
+ if(r.status==='CV przygotowane')return'cv';return s==='Kolejka'?'kol':'dec'}
+function date(v){const s=String(v||'').trim();let m;
+ if(m=/^(\d{4})-(\d\d?)-(\d\d?)(?:[T ](\d\d):(\d\d)(?::\d\d)?(Z)?)?/.exec(s)){const n=m.slice(1,6).map(x=>+x||0);
+  const d=m[6]?new Date(Date.UTC(n[0],n[1]-1,n[2],n[3],n[4])):new Date(n[0],n[1]-1,n[2],n[3],n[4]);d.hour=m[4]!=null;return d}
+ if(m=/^(\d\d?)\.(\d\d?)\.(\d{4})/.exec(s))return new Date(+m[3],m[2]-1,+m[1]);return null}
+const day0=d=>new Date(d.getFullYear(),d.getMonth(),d.getDate());
+const diff=d=>Math.round((day0(d)-day0(new Date()))/864e5);
+const show=d=>d.toLocaleDateString('pl-PL',{day:'numeric',month:'short',...(d.getFullYear()!==new Date().getFullYear()?{year:'numeric'}:{})})+(d.hour?', '+d.toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'}):'');
+const near=d=>{const n=diff(d);return n===0?'dziś':n===1?'jutro':show(d)};
+const pl=(n,a,b,c)=>n+' '+(n===1?a:n%10>1&&n%10<5&&(n%100<12||n%100>14)?b:c);
+const SRV='Google Sheets',CH=250;
+let db=null,mcp=null,desktop=null,trk=[],data=null,busy=false,stamp=null,auto=null;
+let S={sel:'',f:'akt',q:'',path:'',sort:'new',open:[],lim:60,cfg:false,nm:'',ln:''};
+try{S.sel=localStorage.getItem('pulpit-kto')||''}catch(e){}
+
+async function grid(id,tab){const out=[];for(let a=1;;a+=CH){let p;
+ try{const r=await mcp.callTool(SRV,'get_values',{spreadsheetId:id,range:`${tab}!A${a}:Z${a+CH-1}`},{cache:{refresh:true}});p=r.payload}
+ catch(e){if(a>1&&/grid limits/i.test(e.message||''))break;throw e}
+ if(typeof p==='string'){try{p=JSON.parse(p)}catch(e){throw{code:'shape'}}}
+ const v=p?.values??p?.content?.values??[];out.push(...v);if(v.length<CH)break}
+ const[k=[],...rows]=out,keys=k.map(x=>plain(x).replace(/ /g,'_'));
+ return{keys,rows:rows.filter(r=>r.some(x=>x!=='')).map(r=>Object.fromEntries(keys.map((x,i)=>[x,String(r[i]??'').trim()])))}}
+const ERR={needs_reauth:'Połączenie z Google Sheets wygasło. Połącz je ponownie na stronie Plugins w Claude.',server_not_connected:'Google Sheets nie jest podłączone. Podłącz je na stronie Plugins w Claude i kliknij „Odśwież”.',
+ not_in_manifest:'Pulpit nie ma zgody na czytanie Google Sheets. Kliknij „Odśwież” i zezwól.',approval_required:'Odczyt arkusza wymaga Twojej zgody. Kliknij „Odśwież” i zezwól.',consent_required:'Odczyt arkusza wymaga Twojej zgody. Kliknij „Odśwież” i zezwól.',
+ selection_required:'Masz kilka połączeń Google Sheets. Kliknij „Odśwież” i wybierz jedno.',blocked_by_policy:'Odczyt Google Sheets jest wyłączony dla tego konta.',response_too_large:'Arkusz ma zbyt długie notatki, żeby go wczytać w całości.',
+ tool_error:'Google nie otworzył arkusza. Sprawdź link, dostęp i czy jest w nim karta „Aplikacje”.',nohead:'W karcie „Aplikacje” brakuje kolumn „firma” i „status”.'};
+const DROP=['needs_reauth','server_not_connected','not_in_manifest','approval_required','consent_required','blocked_by_policy','selection_required'];
+function say(t,bad){$('msg').textContent=t||'';$('msg').hidden=!t;$('msg').className='msg'+(bad?' bad':'')}
+const cur=()=>trk.find(t=>t.id===S.sel)||trk[0];
+async function load(){const t=cur();if(!t||!mcp||busy)return;busy=true;$('refresh').disabled=true;if(!data)say('Czytam arkusz…');
+ try{const a=await grid(t.arkusz,'Aplikacje');if(!a.keys.includes('firma')||!a.keys.includes('status'))throw{code:'nohead'};
+  const miss=[],opt=async n=>{try{return(await grid(t.arkusz,n)).rows}catch(e){miss.push(n);return[]}};
+  const roz=await opt('Rozmowy'),kon=await opt('Kontakty'),dok=await opt('Dokumenty');
+  if(cur()!==t)return;
+  a.rows.forEach((r,i)=>{r.i=i;r.c=cat(r);r.t=date(r.termin);r.z=date(r.ostatnia_zmiana)||date(r.data_aplikacji);r.w=date(r.wygasa);r.k=firm(r.firma)+'|'+plain(r.stanowisko);r.s=plain(Object.values(r).filter(x=>typeof x==='string').join(' '))});
+  data={rows:a.rows,roz,kon,dok};stamp=new Date();say(miss.length?'Nie udało się wczytać kart: '+miss.join(', ')+'. Reszta jest aktualna.':'',miss.length)}
+ catch(e){if(DROP.includes(e.code))data=null;say((ERR[e.code]||'Nie udało się wczytać arkusza. Spróbuj odświeżyć za chwilę.')+(data?' Widzisz poprzednie dane.':''),true)}
+ finally{busy=false;$('refresh').disabled=false;draw();if(cur()!==t)load()}}
+
+const inF=(r,f)=>GROUP[f]?GROUP[f][1].some(([k])=>k===r.c):r.c===f;
+function strip(box,list){const n=k=>data.rows.filter(r=>r.c===k).length,max=Math.max(1,...list.map(([k])=>n(k)));
+ box.replaceChildren(...list.map(([k,t])=>{const b=h('button',{className:'strip'+(k==='plan'||k==='oferta'?' hot':''),type:'button',onclick:()=>{S.f=S.f===k?'akt':k;S.lim=60;draw();$('ls').scrollIntoView({block:'start'})}},t,h('span',{},h('i')),h('b',{},String(n(k))));
+  b.setAttribute('aria-pressed',S.f===k);b.querySelector('i').style.width=n(k)/max*100+'%';if(!n(k))b.querySelector('i').style.visibility='hidden';return b}))}
+function due(){const o=[];for(const r of data.rows){if(['odrz','rez','nie','poza'].includes(r.c))continue;
+  for(const[d,w]of[[r.t,step(r)||'Termin'],[r.w,'Nabór się kończy']])if(d&&diff(d)>=0&&diff(d)<=14&&!(w==='Nabór się kończy'&&(r.c==='kol'||ACT.some(([k])=>k===r.c)||(r.t&&diff(r.t)===diff(d)))))o.push({r,d,w})}
+ return o.sort((a,b)=>a.d-b.d)}
+function field(t,v,full){return v?h('div',{className:full?'full':''},h('h3',{},t),typeof v==='string'?h('p',{},v):v):null}
+function body(r){const f=firm(r.firma),mine=x=>firm(x.firma)===f,link=/^https:\/\//.test(r.link||'')?h('a',{href:r.link,target:'_blank',rel:'noopener'},'Otwórz ogłoszenie'):r.link;
+ const lst=(a,g)=>a.length?h('p',{},a.map(g).join('\n')):null,j=(...x)=>x.filter(Boolean).join(', '),dt=v=>{const d=date(v);return d?show(d):v};
+ return h('div',{className:'d'},field('Następny krok',step(r),1),field('Notatki',r.uwagi,1),field('Ogłoszenie',link),field('Widełki',r.widelki),field('Tryb pracy',r.tryb),field('Ścieżka',r.sciezka),field('Źródło',r.zrodlo),
+  field('Data aplikacji',dt(r.data_aplikacji)),field('Ostatnia zmiana',dt(r.ostatnia_zmiana)),field('Nabór do',dt(r.wygasa)),field('Kontakt w sprawie',r.kontakt),field('CV',r.cv),
+  field('Osoby w firmie',lst(data.kon.filter(mine),x=>j(x.osoba,x.rola,x.email)+(x.uwagi?': '+x.uwagi:''))),
+  field('Rozmowy z firmą',lst(data.roz.filter(mine),x=>j(dt(x.data),x.etap,x.z_kim,x.wynik)+(x.notatki?': '+x.notatki:''))),
+  field('Dokumenty',lst(data.dok.filter(x=>mine(x)&&plain(x.stanowisko)===plain(r.stanowisko)),x=>j(x.rodzaj,x.jezyk,dt(x.data))+(x.folder?'\n'+x.folder:''))))}
+function row(r){const id=r.k+r.i,q=r.z?-diff(r.z):0,live=ACT.some(([k])=>k===r.c),fut=r.t&&diff(r.t)>=0;
+ const d=h('details',{},h('summary',{},h('span',{},h('strong',{},r.firma||'Bez nazwy'),r.stanowisko),h('span',{className:'small'},NAME[r.c]),h('span',{className:'small step'},step(r)),
+  h('span',{className:'small'+(fut&&diff(r.t)<2?' soon':'')},fut?near(r.t):live&&q>6?'cisza '+pl(q,'dzień','dni','dni'):r.z?show(r.z):'')));
+ d.dataset.id=id;d.ontoggle=()=>{if(d.open&&!d.children[1])d.append(body(r));S.open=S.open.filter(x=>x!==id);if(d.open)S.open.push(id)};if(S.open.includes(id))d.open=true;return d}
+function list(){const q=plain(S.q),T=x=>x?+x:0;let a=data.rows.filter(r=>inF(r,S.f)&&(!S.path||r.sciezka===S.path)&&(!q||r.s.includes(q)));
+ const up=r=>r.t&&diff(r.t)>=0?+r.t:Infinity;
+ a.sort(S.sort==='az'?(x,y)=>x.firma.localeCompare(y.firma,'pl'):S.sort==='due'?(x,y)=>up(x)===up(y)?0:up(x)-up(y):S.sort==='old'?(x,y)=>(T(x.z)||Infinity)===(T(y.z)||Infinity)?0:(T(x.z)||Infinity)-(T(y.z)||Infinity):(x,y)=>T(y.z)-T(x.z));
+ $('lt').textContent=(GROUP[S.f]?.[0]||NAME[S.f])+': '+a.length;$('all').textContent=S.f==='all'?'Tylko w toku':'Pokaż wszystko';
+ $('rows').replaceChildren(...(a.length?a.slice(0,S.lim).map(row):[h('p',{className:'mute',style:'padding:18px 4px'},'Nic tu nie ma. Zmień wyszukiwanie albo etap.')]));
+ $('more').hidden=a.length<=S.lim;$('more').textContent='Pokaż kolejne '+Math.min(60,a.length-S.lim)}
+function draw(){const t=cur();$('who').hidden=trk.length<2;$('who').replaceChildren(...trk.map(x=>h('option',{value:x.id},x.nazwa)));if(t)$('who').value=t.id;
+ $('refresh').hidden=!t||!mcp;$('when').textContent=data&&stamp?'Stan z '+stamp.toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'}):'';
+ $('cfg').hidden=!S.cfg;$('cfgb').setAttribute('aria-expanded',S.cfg);
+ $('cfgl').replaceChildren(...trk.map(x=>h('div',{},h('strong',{},x.nazwa),h('a',{href:'https://docs.google.com/spreadsheets/d/'+x.arkusz,target:'_blank',rel:'noopener'},'Otwórz arkusz'),h('button',{className:'btn',type:'button',onclick:async()=>{try{await db.doc('trackery/'+x.id).delete()}catch(e){$('cfgm').textContent='Nie udało się odłączyć arkusza.'}}},'Odłącz'))));
+ for(const i of['board','dl','ls'])$(i).hidden=!data;if(!data)return;
+ const act=data.rows.filter(r=>inF(r,'akt')),D=due(),wk=D.filter(x=>diff(x.d)<=7).length,dec=data.rows.filter(r=>r.c==='dec').length;
+ $('n').textContent=act.length;$('lead').textContent=`${pl(act.length,'rekrutacja','rekrutacje','rekrutacji').replace(/^\d+ /,'')} w toku. W ciągu 7 dni: ${pl(wk,'termin','terminy','terminów')}. Na Twoją decyzję: ${pl(dec,'oferta','oferty','ofert')}.`;
+ strip($('s1'),[...ACT,...END]);strip($('s2'),POOL);
+ $('dll').replaceChildren(...D.slice(0,12).map(({r,d,w})=>h('li',{},h('button',{type:'button',onclick:()=>{S.f='all';S.q=r.firma;S.path='';$('q').value=r.firma;S.open=[r.k+r.i];list();$('ls').scrollIntoView({block:'start'})}},h('time',{className:diff(d)<2?'soon':''},near(d)),h('span',{},h('strong',{},r.firma),', '+r.stanowisko),h('span',{className:'small mute'},w.length>60?w.slice(0,58)+'…':w)))));
+ $('dln').textContent=D.length?D.length>12?'Kolejne: '+(D.length-12)+'. Zobaczysz je na liście po wybraniu „Najbliższy termin”.':'':'Brak terminów w najbliższych dwóch tygodniach.';
+ const ps=[...new Set(data.rows.map(r=>r.sciezka).filter(Boolean))].sort();if(S.path&&!ps.includes(S.path))S.path='';
+ $('path').replaceChildren(h('option',{value:''},'Wszystkie ścieżki'),...ps.map(p=>h('option',{value:p},p)));$('path').value=S.path;$('path').hidden=!ps.length;$('sort').value=S.sort;list();
+ desktop?.app?.dock.setBadge(String(D.filter(x=>diff(x.d)<2).length||'')).catch(()=>{})}
+
+$('refresh').onclick=load;$('cfgb').onclick=()=>{S.cfg=!S.cfg;$('cfg').hidden=!S.cfg;$('cfgb').setAttribute('aria-expanded',S.cfg)};
+$('who').onchange=e=>{S.sel=e.target.value;try{localStorage.setItem('pulpit-kto',S.sel)}catch(x){}data=null;S.open=[];S.f='akt';S.path='';S.q=$('q').value='';draw();load()};
+$('q').oninput=e=>{S.q=e.target.value;S.lim=60;list()};$('path').onchange=e=>{S.path=e.target.value;list()};$('sort').onchange=e=>{S.sort=e.target.value;list()};
+$('all').onclick=()=>{S.f=S.f==='all'?'akt':'all';S.lim=60;draw()};$('more').onclick=()=>{S.lim+=60;list()};
+for(const i of['nm','ln'])$(i).oninput=e=>S[i]=e.target.value;
+$('add').onsubmit=async e=>{e.preventDefault();const m=/\/d\/([\w-]{20,})/.exec($('ln').value)||/^([\w-]{20,})$/.exec($('ln').value.trim()),n=$('nm').value.trim();
+ if(!m||!n){$('cfgm').textContent='To nie wygląda na link do arkusza Google.';return}if(!db){$('cfgm').textContent='Tutaj nie da się zapisać. Otwórz pulpit w Claude.';return}
+ try{await db.doc('trackery/t'+Date.now().toString(36)).set({nazwa:n,arkusz:m[1]});$('cfgm').textContent='';$('nm').value=$('ln').value=S.nm=S.ln='';S.cfg=false;draw()}catch(x){$('cfgm').textContent='Nie udało się zapisać arkusza. Spróbuj jeszcze raz.'}};
+
+function icon(){const c=h('canvas',{width:256,height:256}),x=c.getContext('2d');x.fillStyle='#111416';x.beginPath();x.roundRect(12,12,232,232,52);x.fill();
+ [['#d5dbe0',62,132],['#d5dbe0',110,96],['#e8251a',158,64]].forEach(([k,y,w])=>{x.fillStyle=k;x.fillRect(58,y,w,30)});return c.toDataURL('image/png')}
+async function app(){desktop=await claude.use('desktop');if(!desktop)return;if(desktop.app){desktop.app.dock.setIcon(icon()).catch(()=>{});if(data)draw();return}
+ const b=$('inst'),set=s=>{if(s==='available'||s==='installed'&&desktop.install.open){b.textContent=s==='installed'?'Otwórz aplikację':'Zainstaluj na komputerze';b.hidden=false;b.onclick=()=>desktop.install[s==='installed'?'open':'request']().then(r=>{if(r==='installed')set(r)}).catch(()=>{})}else b.hidden=true};
+ set(await desktop.install.state())}
+async function boot(){if(!window.claude?.use){say('Otwórz pulpit w Claude, żeby wczytać dane.');return}
+ app().catch(()=>{});claude.use('mcp').then(m=>{mcp=m;if(!m)say('Tutaj nie mogę odczytać arkusza. Otwórz pulpit w Claude, na swoim koncie.',true);else if(trk.length){draw();load()}});
+ db=await claude.use('db');if(!db){say('Pulpit działa tylko po zalogowaniu do Claude.',true);return}
+ db.collection('trackery').onSnapshot(s=>{const was=cur()?.arkusz;trk=s.docs.map(d=>({id:d.id,...d.data()})).filter(t=>/^[\w-]{20,}$/.test(t.arkusz||'')&&t.nazwa).sort((a,b)=>a.nazwa.localeCompare(b.nazwa,'pl'));
+  if(!trk.length){data=null;S.cfg=true;say('Podłącz arkusz z trackerem, a zobaczysz tu wszystkie rekrutacje.')}
+  if(cur()?.arkusz!==was)data=null;draw();if(trk.length&&!data)load()},()=>say('Nie udało się wczytać listy arkuszy. Otwórz pulpit ponownie.',true));
+ auto=setInterval(()=>{if(!document.hidden)load()},3e5);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&stamp&&Date.now()-stamp>3e5)load()})}
+function start(d){if(d&&d.f)S={...S,...d};$('q').value=S.q;$('nm').value=S.nm;$('ln').value=S.ln;$('cfg').hidden=!S.cfg;boot()}
+window.claude?.hot?.snapshot(()=>S);
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>

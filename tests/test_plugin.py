@@ -37,6 +37,9 @@ html = open(os.path.join(R, "assets/onboarding.html"), encoding="utf-8").read()
 check("języki w polu jednoliniowym rozdziela przecinek, nie nowa linia", "tagName==='INPUT'?', ':" in html)
 mk = json.load(open(os.path.join(R, ".claude-plugin/marketplace.json"), encoding="utf-8"))["plugins"][0]
 check("repo jest źródłem instalacji pluginu", mk["name"] == json.load(open(os.path.join(R, ".claude-plugin/plugin.json"), encoding="utf-8"))["name"] and mk["source"] == "./")
+sys.path.insert(0, os.path.join(R, "scripts")); import tracker as TR
+pul = open(os.path.join(R, "assets/pulpit.html"), encoding="utf-8").read()
+check("pulpit zna wszystkie statusy i nie zawiera arkusza", all(f"'{s}'" in pul for s in TR.STATUSY[1:]) and "spreadsheets/d/1" not in pul)
 check("profil testowy poprawny", run("profil.py", "sprawdz", os.path.join(D, "profil.json")).returncode == 0)
 
 order = {"firma": "Alfa", "stanowisko": "Customer Success Manager", "data": "2026-12-23", "jezyk": "pl", "sciezka": "csm", "punkty": ["a2", "a3", "b1"],

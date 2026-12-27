@@ -5,11 +5,11 @@ description: This skill should be used when the user handles a client who has no
 # Klient bez Claude
 Klient widzi tylko formularz Google i panel (link). Całą pracę wykonuje użytkownik i Ty, na koncie użytkownika. Pozostałe skille działają jak zwykle, z różnicami poniżej.
 ## Uruchomienie (raz)
-Pliki `${CLAUDE_PLUGIN_ROOT}/assets/klient-bez-claude/Kod.gs` i `Panel.html`. Uzupełnij `FIRMA`, `KONTAKT`, ewentualnie `FOLDER`, wyślij oba pliki użytkownikowi i poprowadź go: script.google.com > Nowy projekt > wklej `Kod.gs` do pliku kodu, dodaj plik HTML o nazwie `Panel` > uruchom `uruchom` (sam udziela zgody Google) > Wdróż > Aplikacja internetowa, wykonaj jako: ja, dostęp: każdy > otwórz raz adres wdrożenia > `klientProbny`. Zmiana kodu działa dopiero po: Wdróż > Zarządzaj wdrożeniami > edytuj > Nowa wersja (adres zostaje).
+Pliki `${CLAUDE_PLUGIN_ROOT}/assets/klient-bez-claude/Kod.gs`, `Uklady.gs` i `Panel.html`. Uzupełnij `FIRMA`, `KONTAKT`, ewentualnie `FOLDER`, wyślij je użytkownikowi i poprowadź go: script.google.com > Nowy projekt > wklej `Kod.gs` do pliku kodu, dodaj plik skryptu `Uklady` (podglądy CV w formularzu) i plik HTML o nazwie `Panel` > uruchom `uruchom` (sam udziela zgody Google) > Wdróż > Aplikacja internetowa, wykonaj jako: ja, dostęp: każdy > otwórz raz adres wdrożenia > `klientProbny`. Zmiana kodu działa dopiero po: Wdróż > Zarządzaj wdrożeniami > edytuj > Nowa wersja (adres zostaje).
 ## Gdzie co jest
 `Lista klientów`: arkusz, foldery i link do panelu każdego klienta. Pracuj zawsze na jednym kliencie naraz i sprawdź jego nazwisko w arkuszu przed zapisem. Kart nie nadpisuj w całości (`tracker.py` zna tylko pierwsze 19 kolumn): zmieniaj pojedyncze komórki, nowe oferty dopisuj na końcu. Klucza z linku nie wpisuj w raportach.
 - `Onboarding`: odpowiedzi z formularza. Zrób z nich `profil.json` (pola: `references/profil.md`) w folderze "Prywatne - profil i notatki". Stare CV i zdjęcie: folder "Od klienta".
-- Układ CV: po uzupełnieniu profilu utwórz propozycje (skill dokumenty, `--propozycje`) i daj użytkownikowi trzy PDF-y do wysłania klientowi. Wybór klienta wpisz do `wyglad.uklad`.
+- Układ CV: klient wskazuje styl w formularzu, na przykładzie zmyślonej osoby (formularz założony wcześniej: raz uruchom `pokazUkladyCV`). Wybór wpisz do `wyglad.uklad`. „Nie wiem, zaproponuj”: po uzupełnieniu profilu utwórz propozycje (skill dokumenty, `--propozycje`) i daj użytkownikowi trzy PDF-y do wysłania klientowi. Wybór klienta wpisz do `wyglad.uklad`.
 - `Dla klienta - CV i listy`: tylko to klient może otworzyć w panelu. Nie wkładaj tu notatek.
 ## Przebieg oferty: kolumna `krok_klienta`
 Pusta = klient oferty nie widzi.

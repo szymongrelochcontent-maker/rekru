@@ -79,26 +79,32 @@ jd = lambda r: json.loads(r.stdout)
 flood = [{"firma": f"Firma{i}", "stanowisko": "CSM", "priorytet": 1 + i % 3, "wynik": "nowa"} for i in range(60)]
 flood[0].update(wygasa="2026-12-30"); flood[1].update(wygasa="2026-12-01"); flood[2].update(wynik="duplikat"); flood[3].update(priorytet=0)
 r = jd(run("plan.py", "przebieg", tr, tmp("flood.json", flood), prof, "--dzis", "2026-12-28"))
-check("60 ofert na start: 5 do czytania, reszta w kolejce", len(r["do_przeczytania"]) == 5 and len(r["kolejka"]) == 52 and len(r["wygasle"]) == len(r["slabe"]) == 1)
+saved = T.read(r["plik"])
+check("60 ofert: 10 do czytania, wszystkie nowe aktualne zapisane", len(r["do_przeczytania"]) == 10 and len(saved) == 58 and r["w_kolejce"] == 47 and r["poza_filtrem"] == r["pominiete_wygasle"] == 1)
 check("wygasająca przed lepiej ocenioną", r["do_przeczytania"][0]["firma"] == "Firma0" and all(o["priorytet"] == 3 for o in r["do_przeczytania"][1:]))
 def sheet(name, rows):
     path = os.path.join(TMP, name); T.write(path, rows); return path
-qs = sheet("q.csv", [{**o, "status": "Do zastanowienia", "kolejny_krok": "JA: Kolejka"} for o in r["kolejka"]])
+qs = sheet("q.csv", saved)
 r2 = jd(run("plan.py", "przebieg", qs, tmp("none.json", []), prof, "--dzis", "2026-12-29"))
-check("kolejka wraca następnego dnia bez nowych ofert", len(r2["do_przeczytania"]) == 5 and len(r2["kolejka"]) == 47)
-todo = [{"firma": f"P{i}", "stanowisko": "CSM", "status": "CV przygotowane", "kolejny_krok": "JA: Aplikuj (plan)", "priorytet": "2", "termin": "2026-12-20"} for i in range(8)]
+check("kolejka wraca następnego dnia bez nowych ofert", len(r2["do_przeczytania"]) == 10 and r2["w_kolejce"] == 47 and r2["do_zapisania"] == 0)
+L = lambda i: f"https://jobs.example.com/{i}"
+st = [{"firma": f"N{i}", "stanowisko": "CSM", "status": "Do zastanowienia", "link": L(i), "sprawdzono": "2026-12-20"} for i in range(16)]
+st[0]["wygasa"] = "2026-12-27"; st[1]["sprawdzono"] = "2026-12-27"; st[2]["link"] = ""; st[3]["kolejny_krok"] = "Nieaktualna"; st[4]["status"] = "CV wysłane"
+st[15].update(kolejny_krok="JA: Aplikuj (plan)", status="CV przygotowane")
+s1 = jd(run("plan.py", "stan", sheet("st.csv", st), tmp("lst.json", [{"firma": "N5", "stanowisko": "CSM", "link": L(5), "wynik": "duplikat"}]), prof, "--dzis", "2026-12-28"))
+check("stan: wygasła z datą, potwierdzona z listy bez otwierania", [x["firma"] for x in s1["nieaktualne"]] == ["N0"] and [x["firma"] for x in s1["potwierdzone_z_listy"]] == ["N5"])
+chk = [x["firma"] for x in s1["do_sprawdzenia"]]
+check("stan: planowane najpierw, bez niedawno sprawdzonych, wysłanych i zamkniętych", chk[0] == "N15" and len(chk) == 10 and not {"N1", "N3", "N4"} & set(chk) and s1["bez_linku"] == 1 and s1["nastepnym_razem"] == 0)
+todo = [{"firma": f"P{i}", "stanowisko": "CSM", "status": "CV przygotowane", "kolejny_krok": "JA: Aplikuj (plan)", "priorytet": "2", "termin": "2026-12-20"} for i in range(12)]
 todo[7]["wygasa"] = "2027-01-02"
 w = jd(run("plan.py", "wysylka", sheet("w.csv", todo), prof, "--dzis", "2026-12-31"))
-check("wysyłka po 3 dziennie, bez weekendu, zaległe bez kumulacji", {k: len(v) for k, v in w["dni"].items()} == {"2026-12-31": 3, "2027-01-01": 3, "2027-01-04": 2})
+check("wysyłka po 5 dziennie, bez weekendu, zaległe bez kumulacji", {k: len(v) for k, v in w["dni"].items()} == {"2026-12-31": 5, "2027-01-01": 5, "2027-01-04": 2})
 check("wygasająca idzie pierwsza", w["dni"]["2026-12-31"][0]["firma"] == "P7" and not w["zagrozone"])
 sent = {"firma": "S", "stanowisko": "x", "status": "CV wysłane", "data_aplikacji": "2026-12-31"}
-w = jd(run("plan.py", "wysylka", sheet("w2.csv", todo + [sent] * 3), prof, "--dzis", "2026-12-31"))
+w = jd(run("plan.py", "wysylka", sheet("w2.csv", todo + [sent] * 5), prof, "--dzis", "2026-12-31"))
 check("wysłane dziś zużywają limit", "2026-12-31" not in w["dni"])
 w = P.schedule([dict(t, wygasa="2027-01-02") for t in todo], P.rules({}), dt.date(2026, 12, 31))
 check("niemieszcząca się przed końcem jest zgłoszona", len(w["zagrozone"]) == 2)
-full15 = sheet("w3.csv", [dict(todo[0], firma=f"W{i}") for i in range(15)])
-r = jd(run("plan.py", "przebieg", full15, tmp("flood.json", flood), prof, "--dzis", "2026-12-28"))
-check("przy tygodniu zaległej wysyłki nie dokłada ofert", r["do_przeczytania"] == [] and r["powod"])
 talk = {"firma": "Rozmowa", "stanowisko": "x", "status": "In Progress", "termin": "2027-01-04"}
 check("plan wysyłki nie wypycha rozmowy z fokusów", [x["firma"] for x in T.focus(todo + [talk], dt.date(2026, 12, 31))] == ["Rozmowa"])
 
@@ -122,6 +128,10 @@ check("szablon spoza profilu lub bez treści odrzucony", all(cmpr([tpl(**k)], ok
 check("CV z kompetencją spoza profilu odrzucone", run("cv.py", myprof, tmp("k.json", {"zakres": "cv", "sciezka": "csm", "punkty": ["a1"], "kompetencje": ["pilotaż"]}), lib, ok=False).returncode != 0)
 run("cv.py", myprof, tmp("l.json", {k: v for k, v in dict(order, zakres="list", firma="Omega").items() if k != "punkty"}), folder)
 check("sam list bez kolejnego CV", len(os.listdir(os.path.join(folder, "Customer Success Manager-Omega"))) == 2)
+lg = json.load(open(os.path.join(lib, "biblioteka.json"), encoding="utf-8"))
+json.dump(lg + [{**lg[0], "id": f"csm-pl-{i}"} for i in range(2, 5)], open(os.path.join(lib, "biblioteka.json"), "w", encoding="utf-8"))
+m = jd(cmpr([tpl(jezyk="en"), tpl(jezyk="en", naglowek="ACCOUNT MANAGER")]))
+check("5 nowych CV dziennie, reszta na jutro", len(m["nowe_cv"]) == 1 and len(m["nowe_cv_na_jutro"]) == 1)
 changed = json.load(open(myprof, encoding="utf-8")); changed["telefon"] = "+48 111 111 111"; json.dump(changed, open(myprof, "w", encoding="utf-8"))
 check("zmiana profilu unieważnia gotowe CV", one()["decyzja"] == "nowe")
 lim = dict(changed, zasady={"limit_ofert": 2, "wysylka_dziennie": 0})

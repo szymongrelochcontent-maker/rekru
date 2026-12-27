@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
-"""plan.py przebieg <tracker.csv> <oferty.json> <profil.json> [--dzis D] - które oferty otworzyć teraz, które do kolejki
+"""plan.py przebieg <tracker.csv> <oferty.json> <profil.json> [--dzis D] - co otworzyć teraz; wszystkie nowe do do_zapisania.csv
+   | stan <tracker.csv> <oferty.json> <profil.json> [--dzis D] - czy zapisane nieobsłużone oferty są jeszcze aktualne
    | wysylka <tracker.csv> <profil.json> [--dzis D] - rozkład aplikacji na dni
 Oferty: wynik `tracker.py duplikaty` z polami priorytet (0-3, wstępnie po liście) i wygasa."""
-import argparse, datetime as dt, json, sys
-from tracker import date, read, step
+import argparse, datetime as dt, json, os, sys
+from tracker import compare, date, read, step, write
 
-DOMYSLNE = {"limit_ofert": 5, "wysylka_dziennie": 3, "dni_wysylki": [1, 2, 3, 4, 5], "limit_nowych_cv": 2}
-KOLEJKA, PLAN = "Kolejka", "Aplikuj (plan)"
+DOMYSLNE = {"limit_ofert": 10, "wysylka_dziennie": 5, "dni_wysylki": [1, 2, 3, 4, 5], "limit_nowych_cv": 5, "limit_sprawdzen": 10}
+SPRAWDZ_CO = 3  # dni między sprawdzeniami tej samej oferty
+KOLEJKA, PLAN, SLABA, NIEAKTUALNA = "Kolejka", "Aplikuj (plan)", "Poza filtrem", "Nieaktualna"
 OTWARTE = ("Do zastanowienia", "CV przygotowane")
 
 def rules(p):
@@ -31,18 +33,37 @@ def expired(o, today):
     end = date(o.get("wygasa"))
     return end is not None and end < today
 
+def fresh(offers, today):
+    return [o for o in offers if o.get("wynik") != "duplikat" and not expired(o, today)]
+
 def run(rows, offers, z, today):
-    """Limit dotyczy też pierwszego uruchomienia i powrotu po przerwie."""
-    queue = [r for r in rows if step(r) == KOLEJKA and r.get("status") in OTWARTE]
-    pool = queue + [o for o in offers if o.get("wynik") != "duplikat"]
-    gone = [o for o in pool if expired(o, today)]
-    weak = [o for o in pool if not expired(o, today) and prio(o) <= 0]
-    live = sorted((o for o in pool if not expired(o, today) and prio(o) > 0), key=lambda o: order(o, today))
-    waiting = len(planned(rows))
-    # tydzień wysyłki już czeka: kolejne oferty tylko powiększą zaległości
-    n = 0 if waiting >= z["wysylka_dziennie"] * len(z["dni_wysylki"]) else z["limit_ofert"]
-    return {"do_przeczytania": live[:n], "kolejka": live[n:], "slabe": weak, "wygasle": gone, "czeka_na_wysylke": waiting,
-            "powod": "" if n else "najpierw wysyłka: zaplanowanych aplikacji jest na cały tydzień"}
+    """Zapisywane jest wszystko; limit dotyczy tylko tego, co otwieramy w tym przebiegu."""
+    queue = [r for r in rows if step(r) == KOLEJKA and r.get("status") in OTWARTE and not expired(r, today)]
+    pool = queue + fresh(offers, today)
+    live = sorted((o for o in pool if prio(o) > 0), key=lambda o: order(o, today))
+    return live[:z["limit_ofert"]], live[z["limit_ofert"]:]
+
+def to_save(offers, today):
+    return [{**o, "status": "Do zastanowienia", "kolejny_krok": KOLEJKA if prio(o) > 0 else SLABA,
+             "ostatnia_zmiana": today.isoformat(), "sprawdzono": today.isoformat()} for o in fresh(offers, today)]
+
+def state(rows, offers, z, today):
+    """Stan zapisanych nieobsłużonych: najpierw za darmo (data, dzisiejsza lista), otwieranie tylko dla reszty."""
+    rows = [r for r in rows if r.get("status") in OTWARTE and step(r) not in (NIEAKTUALNA, SLABA)]
+    gone = [r for r in rows if expired(r, today)]
+    alive = [r for r in rows if not expired(r, today)]
+    seen = [r for r in alive if any(compare(o, [r])[0] == "duplikat" for o in offers if not expired(o, today))]
+    reading = run(rows, offers, z, today)[0]  # te i tak zostaną dziś otwarte
+    due = [r for r in alive if not any(r is x for x in seen + reading)
+           and (not date(r.get("sprawdzono")) or (today - date(r["sprawdzono"])).days >= SPRAWDZ_CO)]
+    due.sort(key=lambda r: (step(r) != PLAN, date(r.get("sprawdzono")) or dt.date.min, date(r.get("wygasa")) or dt.date.max))
+    link = [r for r in due if r.get("link")]
+    n = z["limit_sprawdzen"]
+    return {"nieaktualne": brief(gone), "potwierdzone_z_listy": brief(seen), "do_sprawdzenia": brief(link[:n]),
+            "nastepnym_razem": len(link[n:]), "bez_linku": len(due) - len(link)}
+
+def brief(rows):
+    return [{k: r[k] for k in ("firma", "stanowisko", "link", "wygasa", "priorytet", "wynik") if r.get(k)} for r in rows]
 
 def schedule(rows, z, today):
     """Rozkłada od nowa wszystkie niewysłane, więc zaległe z wczoraj nie dokładają się ponad limit."""
@@ -61,14 +82,24 @@ def schedule(rows, z, today):
 
 def main():
     ap = argparse.ArgumentParser(usage=__doc__)
-    ap.add_argument("cmd", choices=["przebieg", "wysylka"]); ap.add_argument("files", nargs="+")
+    ap.add_argument("cmd", choices=["przebieg", "stan", "wysylka"]); ap.add_argument("files", nargs="+")
     ap.add_argument("--dzis", default=dt.date.today().isoformat())
     a = ap.parse_args(); today = date(a.dzis)
-    if len(a.files) != (3 if a.cmd == "przebieg" else 2) or not today:
+    if len(a.files) != (2 if a.cmd == "wysylka" else 3) or not today:
         sys.exit(__doc__)
     load = lambda f: json.load(open(f, encoding="utf-8"))
     rows, z = read(a.files[0]), rules(load(a.files[-1]))
-    res = run(rows, load(a.files[1]), z, today) if a.cmd == "przebieg" else schedule(rows, z, today)
+    if a.cmd == "wysylka":
+        res = schedule(rows, z, today)
+    elif a.cmd == "stan":
+        res = state(rows, load(a.files[1]), z, today)
+    else:
+        offers = load(a.files[1]); now, later = run(rows, offers, z, today); save = to_save(offers, today)
+        path = os.path.join(os.path.dirname(os.path.abspath(a.files[1])), "do_zapisania.csv"); write(path, save)
+        # na ekran tylko to, co potrzebne teraz; pełna lista jest w pliku
+        res = {"do_przeczytania": brief(now), "w_kolejce": len(later), "do_zapisania": len(save), "plik": path,
+               "poza_filtrem": sum(r["kolejny_krok"] == SLABA for r in save),
+               "pominiete_wygasle": sum(expired(o, today) for o in offers), "czeka_na_wysylke": len(planned(rows))}
     print(json.dumps(res, ensure_ascii=False, indent=1))
 
 if __name__ == "__main__":

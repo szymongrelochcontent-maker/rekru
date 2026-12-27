@@ -3,7 +3,8 @@
 Szablon (jeden na ofertę): {firma, stanowisko, sciezka, jezyk, naglowek, podsumowanie, punkty: [id od najważniejszego],
 konieczne: [id pod wymagania konieczne], kompetencje: [ze ścieżki]}
 decyzja: gotowe | blisko (konieczne są, reszta się różni) | nowe. Rejestr <folder_cv>/biblioteka.json prowadzi cv.py."""
-import hashlib, json, os, sys
+import datetime as dt, hashlib, json, os, sys
+from plan import rules
 
 PROG = 80  # procent elementów szablonu, od którego gotowe CV idzie bez zmian
 MAX_PUNKTOW = 12  # tyle mieści się w CV na 2 strony; dłuższe i tak odrzuci cv.py
@@ -91,7 +92,9 @@ def match(p, base, folder, templates):
                         "punkty": list(t["punkty"]), "kompetencje": list(t["kompetencje"]), "oferty": [t.get("firma", "")]})
         offers.append(res)
     new.sort(key=lambda g: -len(g["oferty"]))
-    return {"oferty": offers, "nowe_cv": new}
+    made = sum(e.get("data") == dt.date.today().isoformat() for e in load(folder))
+    left = max(0, rules(p)["limit_nowych_cv"] - made)  # limit dzienny, wspólny dla wszystkich przebiegów
+    return {"oferty": offers, "nowe_cv": new[:left], "nowe_cv_na_jutro": new[left:]}
 
 if __name__ == "__main__":
     if len(sys.argv) != 5 or sys.argv[1] != "porownaj":

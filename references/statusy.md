@@ -11,4 +11,6 @@
 | Odrzucone | firma odmówiła (przeczytany cały mail) |
 | Rezygnacja | użytkownik sam zdecydował, że nie |
 
+Kolejny krok przy nieobsłużonych ofertach: "Kolejka" (czeka na przeczytanie), "Aplikuj (plan)" (czeka na wysyłkę), "Poza filtrem" (zapisana, łamie twardy filtr), "Nieaktualna" (ogłoszenie zniknęło lub wygasło; status zostaje, w uwagach data i powód). Zamknąć je może tylko użytkownik.
+
 Statusu nie ustala się z samego tematu ani nadawcy: przeczytaj cały wątek.

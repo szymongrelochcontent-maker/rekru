@@ -9,7 +9,7 @@ STATUSY = ["Do zastanowienia", "CV przygotowane", "CV wysłane", "Odpowiedź", "
 ZAMKNIETE = {"Odrzucone", "Rezygnacja"}
 KOL = ["firma", "stanowisko", "status", "link", "widelki", "tryb", "sciezka", "zrodlo", "data_aplikacji",
        "ostatnia_zmiana", "kolejny_krok", "termin", "kontakt", "uwagi",
-       "priorytet", "wygasa", "cv"]
+       "priorytet", "wygasa", "cv", "sprawdzono"]
 # nagłówki z eksportów (np. z Notion) -> kolumny arkusza
 MAPA = {"firma": "firma", "company": "firma", "stanowisko": "stanowisko", "rola": "stanowisko", "status": "status",
         "link do oferty": "link", "link": "link", "widelki placowe": "widelki", "widelki": "widelki",
@@ -18,7 +18,7 @@ MAPA = {"firma": "firma", "company": "firma", "stanowisko": "stanowisko", "rola"
         "data ostatniej zmiany": "ostatnia_zmiana", "ostatnia_zmiana": "ostatnia_zmiana",
         "kolejny krok": "kolejny_krok", "kolejny_krok": "kolejny_krok", "termin kolejnego kroku": "termin",
         "termin": "termin", "kontakty": "kontakt", "kontakt": "kontakt", "uwagi": "uwagi",
-        "priorytet": "priorytet", "wygasa": "wygasa", "cv": "cv"}
+        "priorytet": "priorytet", "wygasa": "wygasa", "cv": "cv", "sprawdzono": "sprawdzono"}
 
 def plain(s):
     s = str(s or "").lower().replace("ł", "l")
@@ -63,7 +63,7 @@ def date(s):
     except (TypeError, ValueError):
         return None
 
-DATY = ("data_aplikacji", "ostatnia_zmiana", "termin", "wygasa")
+DATY = ("data_aplikacji", "ostatnia_zmiana", "termin", "wygasa", "sprawdzono")
 
 def bad_dates(rows):
     return [{"firma": r.get("firma"), "pole": k, "wartosc": r[k]}
@@ -133,7 +133,7 @@ def focus(rows, today, n=5):
     for r in rows:
         if r.get("status") in ZAMKNIETE:
             continue
-        if step(r) == "Aplikuj (plan)" and r.get("status") in STATUSY[:2]:
+        if step(r) in ("Aplikuj (plan)", "Nieaktualna", "Poza filtrem") and r.get("status") in STATUSY[:2]:
             continue  # ma własny plan (plan.py wysylka); nie wypycha rozmów z fokusów
         t, rank = date(r.get("termin")), STATUSY.index(r.get("status")) if r.get("status") in STATUSY else 0
         near = t is not None and -14 <= (t - today).days <= 7

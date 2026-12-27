@@ -34,7 +34,7 @@ def check(p):
         err.append("punkty muszą mieć unikalne id")
     used = list(p.get("zawsze_eksponuj", [])) + [i for s in p.get("sciezki", []) for i in s.get("punkty_kluczowe", [])]
     err += [f"nieznane id punktu: {i}" for i in sorted(set(used) - set(ids))]
-    for k in ("limit_ofert", "wysylka_dziennie", "limit_nowych_cv"):
+    for k in ("limit_ofert", "wysylka_dziennie", "limit_nowych_cv", "limit_sprawdzen"):
         v = p.get("zasady", {}).get(k, 1)
         if type(v) is not int or v < 1:
             err.append(f"zasady.{k}: liczba całkowita od 1")

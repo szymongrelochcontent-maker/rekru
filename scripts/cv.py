@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """cv.py <profil.json> <zlecenie.json> <folder> - CV i list (DOCX + PDF). Wymaga python-docx; PDF wymaga LibreOffice.
 Pole zlecenia "zakres": "cv" = CV wielokrotnego użytku do biblioteki (bez firmy), "list" = sam list, brak = CV i list pod jedną ofertę."""
-import json, os, re, shutil, subprocess, sys, tempfile
+import datetime as dt, json, os, re, shutil, subprocess, sys, tempfile
 from docx import Document
 from docx.enum.table import WD_TABLE_ALIGNMENT
 from docx.enum.text import WD_ALIGN_PARAGRAPH as A
@@ -190,7 +190,7 @@ def main(profile, order, out):
         biblioteka.register(out, {"id": ident, "sciezka": z["sciezka"], "jezyk": lang, "punkty": chosen,
                                   "naglowek": z.get("naglowek") or path.get("naglowek") or path["nazwa"],
                                   "podsumowanie": z.get("podsumowanie") or path["podsumowanie"],
-                                  "kompetencje": z.get("kompetencje") or next(s for s in raw["sciezki"] if s["id"] == z["sciezka"]).get("kompetencje", []), "data": z.get("data", ""),
+                                  "kompetencje": z.get("kompetencje") or next(s for s in raw["sciezki"] if s["id"] == z["sciezka"]).get("kompetencje", []), "data": dt.date.today().isoformat(),
                                   "plik": os.path.relpath(made, out),
                                   "odcisk": biblioteka.fingerprint(raw, z["sciezka"], os.path.dirname(os.path.abspath(profile)))})
         print("biblioteka:", ident)

@@ -9,7 +9,7 @@ description: This skill should be used when the user asks to "przygotuj CV", "na
 4. **Decyzja** dla każdej oferty:
    - `gotowe`: użyj wskazanego pliku bez zmian. Jeśli podsumowanie mówi o czym innym, potraktuj jak `blisko`.
    - `blisko`: są wszystkie wymagania konieczne, ale różni się nagłówek albo reszta. Pokaż jednym zdaniem różnice i zapytaj: gotowe czy nowe. Wybrane nowe: zleceniem jest szablon tej oferty z `"zakres": "cv"`. Bez odpowiedzi (przebieg automatyczny) zostaw do decyzji, nic nie generuj.
-   - `nowe`: utwórz CV ze zlecenia z `nowe_cv` (połączone zbliżone szablony, jedno CV na grupę), folder docelowy `<folder>/CV`. Najwyżej `limit_nowych_cv` na przebieg, od największej grupy.
+   - `nowe`: utwórz CV ze zlecenia z `nowe_cv` (połączone zbliżone szablony, jedno CV na grupę), folder docelowy `<folder>/CV`. Limit `limit_nowych_cv` jest dzienny; grupy z `nowe_cv_na_jutro` zostają na następny dzień.
    - Pokaż użytkownikowi krótko: oferta, decyzja, zgodność w procentach, czego brakuje.
    - Po zmianie profilu stare CV same przestają pasować. Kandydat ma już dobre CV sprzed pluginu: zaproponuj wzorowanie pierwszego CV ścieżki na nim.
    - CV pod jedną konkretną firmę (bez pola `zakres`) tylko na prośbę użytkownika.

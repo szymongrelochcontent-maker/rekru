@@ -7,6 +7,7 @@ description: This skill should be used when the user says "aplikuj", "wyślij ap
 `plan.py wysylka tracker.csv profil.json --dzis RRRR-MM-DD` rozkłada oferty z krokiem "Aplikuj (plan)": najpierw wygasające, potem najlepiej dopasowane, najwyżej `wysylka_dziennie` w dni z `dni_wysylki`. Zaległe przelicza od nowa, więc nie kumulują się w jeden dzień.
 - Wpisz datę do `termin`. W kalendarzu jeden wpis na dzień: "Aplikacje (N)" z listą firm, linków i plików; istniejący aktualizuj, nie dodawaj drugiego.
 - `zagrozone` (oferta wygaśnie przed swoim dniem): pokaż i zapytaj, czy przesunąć ją do przodu.
+- Tuż przed przygotowaniem dokumentów sprawdź, czy oferta nadal jest aktualna.
 - Dokumenty przygotuj tylko na najbliższy dzień wysyłki, nie na cały plan.
 - Pokaż dzisiejszą porcję i jedno zdanie o reszcie. Użytkownik może zmienić kolejność lub limit.
 ## Wysłanie

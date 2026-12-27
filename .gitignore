@@ -1,0 +1,10 @@
+profil.json
+dane-kandydata/
+*.pdf
+*.docx
+*.xlsx
+*.csv
+!tests/dane/*.csv
+__pycache__/
+.DS_Store
+!tests/dane/profil.json

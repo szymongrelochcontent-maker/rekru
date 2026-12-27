@@ -1,0 +1,10 @@
+---
+name: codzienne
+description: This skill should be used for the scheduled daily recruitment run, or when the user asks for "codzienny przebieg", "fokusy", "co mam dziś zrobić" or "plan na tydzień".
+---
+# Codzienny przebieg
+1. tracker (aktualizacja) 2. followup 3. oferty (nowe alerty) 4. `tracker.py fokusy tracker.csv --dzis RRRR-MM-DD` 5. kalendarz: terminy z pkt 4, bez duplikatów.
+Raport krótki: najpierw to, co ma termin, potem nowe oferty, potem zaległości.
+Zaległe "Do zastanowienia" i "CV przygotowane" starsze niż 30 dni zaproponuj do zamknięcia jedną listą; zamyka użytkownik.
+Harmonogram: utwórz zadanie z godziną z `zasady.godzina` tylko po zgodzie. Zadanie nie wysyła niczego na zewnątrz.
+"Fokusy" to tutaj do 5 najpilniejszych działań na tydzień; jeśli użytkownik rozumie je inaczej, zapisz jego definicję w profilu.

@@ -1,0 +1,13 @@
+---
+name: tracker
+description: This skill should be used when the user asks "co z moimi aplikacjami", "zaktualizuj tracker", "zaimportuj tracker", "importuj z Notion" or "pokaż statusy".
+---
+# Tracker
+Statusy: `references/statusy.md`. Źródło prawdy: arkusz (lub Notion, jeśli użytkownik wybrał).
+## Import
+Wyeksportuj dotychczasową bazę do CSV w folderze użytkownika, uruchom `tracker.py import stary.csv tracker.csv`, pokaż liczby i listę powtórek, zapisz po zgodzie. Źródła nie zmieniaj.
+## Aktualizacja
+1. Przeszukaj pocztę szeroko (potwierdzenia, zaproszenia, odmowy, PL i EN) i przeczytaj pełne wątki. Sprawdź też wysłane: użytkownik aplikuje i odpisuje sam.
+2. Aplikacja spoza trackera: dodaj ją i zaznacz.
+3. Terminy rozmów bierz z kalendarza; rozbieżność z treścią maila pokaż.
+4. Status zmieniaj tylko na podstawie dowodu; zapisz datę ostatniej zmiany, kolejny krok i jego termin.

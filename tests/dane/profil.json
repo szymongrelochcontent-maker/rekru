@@ -1,0 +1,11 @@
+{"imie_nazwisko":"Jan Testowy","email":"jan.testowy@example.com","telefon":"+48 000 000 000","miasto":"Poznań","linkedin":"linkedin.com/in/jan-testowy-przyklad",
+"jezyki":["polski ojczysty","angielski B2"],"role":["Customer Success Manager"],
+"filtry":{"miasto":"Poznań","wykluczenia":["praca stacjonarna poza Poznaniem"]},
+"sciezki":[{"id":"csm","nazwa":"Customer Success","naglowek":"CUSTOMER SUCCESS MANAGER","podsumowanie":"Od 4 lat pracuję z klientami biznesowymi w firmie software'owej: wdrożenia, utrzymanie i rozwój kont.","punkty_kluczowe":["a1","a2"],"kompetencje":["onboarding klientów","utrzymanie i odnowienia","praca ze zgłoszeniami","analiza w arkuszach"]}],
+"fakty":[{"id":"f1","firma":"Przykładowa Spółka","stanowisko":"Specjalista ds. klienta","okres":"03.2022 – obecnie","punkty":[
+{"id":"a1","etykieta":"Portfel","tekst":"prowadzę portfel 45 klientów biznesowych"},
+{"id":"a2","etykieta":"Onboarding","tekst":"skróciłem wdrożenie nowego klienta z 21 do 14 dni"},
+{"id":"a3","etykieta":"Baza wiedzy","tekst":"napisałem 30 artykułów pomocy dla użytkowników"}]},
+{"id":"f2","firma":"Sklep Wzorcowy","stanowisko":"Konsultant","okres":"2019 – 2022","punkty":[{"id":"b1","etykieta":"Obsługa","tekst":"obsługiwałem klientów telefonicznie i mailowo"}]}],
+"zawsze_eksponuj":["a1"],"wyglad":{},"zdjecie":"foto.png",
+"klauzula":{"pl":"Wyrażam zgodę na przetwarzanie moich danych osobowych na potrzeby tej rekrutacji.","en":"References available upon request."}}

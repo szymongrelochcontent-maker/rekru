@@ -1,0 +1,49 @@
+#!/usr/bin/env python3
+"""profil.py z-onboardingu <onboarding.json> <profil.json> | sprawdz <profil.json>"""
+import json, sys
+
+def lines(v):
+    return [x.strip() for x in str(v or "").replace(",", "\n").split("\n") if x.strip()]
+
+def from_onboarding(o, old=None):
+    p = dict(old or {})
+    p.update(imie_nazwisko=o.get("name", ""), email=o.get("email", ""), telefon=o.get("phone", ""),
+             miasto=o.get("city", ""), linkedin=o.get("linkedin", ""), jezyki=lines(o.get("langs")),
+             role=lines(o.get("roles")), zrodla=o.get("sources", []))
+    p["filtry"] = {"tryb": o.get("mode", ""), "miasto": o.get("city", ""), "min_stawka": o.get("salary", ""),
+                   "umowa": o.get("contract", ""), "wykluczenia": lines(o.get("no")),
+                   "pomin_pracodawcow": lines(o.get("skip")), "stretch": o.get("stretch", "Tak") == "Tak"}
+    p["tracker"] = {"typ": "notion" if o.get("tracker") == "Notion" else "sheets", "id": p.get("tracker", {}).get("id", "")}
+    p["zasady"] = {"followup_dni": int(o.get("days") or 7), "godzina": o.get("run", ""),
+                   "aplikowanie": o.get("apply", ""), "fokusy": o.get("focus", "")}
+    for k, v in (("fakty", []), ("sciezki", []), ("zawsze_eksponuj", []), ("atuty_i_ryzyka", []),
+                 ("wyglad", {}), ("klauzula", {})):
+        p.setdefault(k, v)
+    return p
+
+def check(p):
+    err = [f"brak pola: {k}" for k in ("imie_nazwisko", "email", "role", "fakty", "sciezki") if not p.get(k)]
+    ids = [x.get("id") for f in p.get("fakty", []) for x in f.get("punkty", [])]
+    if len(ids) != len(set(ids)) or not all(ids):
+        err.append("punkty muszą mieć unikalne id")
+    used = list(p.get("zawsze_eksponuj", [])) + [i for s in p.get("sciezki", []) for i in s.get("punkty_kluczowe", [])]
+    err += [f"nieznane id punktu: {i}" for i in sorted(set(used) - set(ids))]
+    return err
+
+def main(a):
+    if a[0] == "z-onboardingu":
+        try:
+            old = json.load(open(a[2], encoding="utf-8"))
+        except FileNotFoundError:
+            old = None
+        json.dump(from_onboarding(json.load(open(a[1], encoding="utf-8")), old),
+                  open(a[2], "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+        print("zapisano", a[2])
+    elif a[0] == "sprawdz":
+        e = check(json.load(open(a[1], encoding="utf-8")))
+        print("\n".join(e) or "profil OK"); sys.exit(bool(e))
+    else:
+        sys.exit(__doc__)
+
+if __name__ == "__main__":
+    main(sys.argv[1:])

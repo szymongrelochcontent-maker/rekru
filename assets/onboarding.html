@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Konfiguracja asystenta rekrutacji</title>
+<meta name="claude:search" content="Onboarding asystenta rekrutacji: kreator w siedmiu krokach. Użytkownik poznaje przebieg, podaje dane, przesyła CV i szablon, wybiera narzędzia, wskazuje folder na pliki i zapisuje konfigurację.">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef2fb;--card:#fff;--ink:#141a33;--mute:#5a6284;--line:#dbe0f0;--acc:#3d46d6;--acc2:#0e9f8a;--accink:#fff;--soft:#eceefd;--bad:#b3341f;--hero:#171b45;--heroink:#f2f3ff;--heromute:#b4b9e8;--shadow:0 18px 50px -24px rgba(28,34,90,.35)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d1022;--card:#161a33;--ink:#eceeff;--mute:#a2a8ce;--line:#2a3056;--acc:#8b93ff;--acc2:#3fd0b8;--accink:#0d1022;--soft:#22274a;--bad:#ff9a85;--hero:#1c2152;--shadow:none;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0d1022;--card:#161a33;--ink:#eceeff;--mute:#a2a8ce;--line:#2a3056;--acc:#8b93ff;--acc2:#3fd0b8;--accink:#0d1022;--soft:#22274a;--bad:#ff9a85;--hero:#1c2152;--shadow:none;color-scheme:dark}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 Figtree,system-ui,sans-serif}
+h1,h2{font-family:"Bricolage Grotesque",Figtree,sans-serif;line-height:1.12;margin:0;text-wrap:balance}
+h1{font-size:clamp(28px,5vw,40px);letter-spacing:-.02em}h2{font-size:25px;margin-bottom:6px;letter-spacing:-.01em}
+header{background:var(--hero);color:var(--heroink);padding:32px 16px 84px}
+.inner{max-width:940px;margin:0 auto;display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
+header p{color:var(--heromute);margin:8px 0 0}
+header .btn.alt{color:var(--heroink);border-color:rgba(255,255,255,.35)}
+.hint{color:var(--mute);font-size:13px;margin:5px 0 0}
+.wrap{max-width:972px;margin:-56px auto 0;padding:0 16px 48px;display:grid;gap:16px;grid-template-columns:220px minmax(0,1fr);align-items:start}
+nav,main{background:var(--card);border-radius:18px;box-shadow:var(--shadow);border:1px solid var(--line)}
+nav{display:flex;flex-direction:column;gap:2px;padding:10px;counter-reset:k}
+nav button{counter-increment:k;display:flex;align-items:center;gap:10px;text-align:left;background:none;border:0;color:var(--mute);padding:9px 8px;border-radius:12px}
+nav button::before{content:counter(k);flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;border:1.5px solid var(--line);font-weight:600;font-size:13px}
+nav button.done::before{content:"✓";background:var(--acc2);border-color:var(--acc2);color:var(--card)}
+nav button[aria-current="step"]{background:var(--soft);color:var(--ink);font-weight:600}
+nav button[aria-current="step"]::before{content:counter(k);background:var(--acc);border-color:var(--acc);color:var(--accink)}
+main{padding:28px;min-width:0;overflow:hidden}
+.prog{height:5px;background:var(--line);border-radius:9px;margin-bottom:24px}.prog i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,var(--acc),var(--acc2));transition:width .3s}
+section[hidden]{display:none}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px}.grid .full{grid-column:1/-1}
+label{display:block;font-weight:600;margin-top:16px}
+input,select,textarea{width:100%;margin-top:6px;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:inherit;font-weight:400}
+input:focus,select:focus,textarea:focus{border-color:var(--acc)}
+.drop{border:2px dashed var(--line);border-radius:14px;padding:16px;margin-top:14px;background:var(--soft)}.drop label{margin:0}
+input[type=file]{border:0;padding:0;background:none}
+input[type=file]::file-selector-button{font:inherit;font-weight:600;margin-right:12px;padding:8px 14px;border-radius:9px;border:0;background:var(--acc);color:var(--accink);cursor:pointer}
+fieldset{border:0;padding:0;margin:18px 0 0;display:flex;flex-wrap:wrap;gap:8px}legend{font-weight:600;padding:0;margin-bottom:8px}
+.opt{display:flex;gap:8px;align-items:center;font-weight:500;margin:0;padding:8px 14px;border:1.5px solid var(--line);border-radius:99px;cursor:pointer}
+.opt input{width:auto;margin:0;accent-color:var(--acc)}.opt:has(:checked){border-color:var(--acc);background:var(--soft)}
+button{font:inherit;cursor:pointer;border-radius:10px}
+.btn{padding:11px 22px;border:1.5px solid var(--acc);background:var(--acc);color:var(--accink);font-weight:600}
+.btn.alt{background:none;color:var(--acc)}
+.bar{display:flex;gap:10px;justify-content:space-between;margin-top:28px;flex-wrap:wrap}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+ol.flow{list-style:none;padding:0;margin:20px 0;counter-reset:f}
+ol.flow li{counter-increment:f;position:relative;padding:7px 0 7px 46px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;font-weight:500}
+ol.flow li::before{content:counter(f);position:absolute;left:0;top:50%;transform:translateY(-50%);width:30px;height:30px;border-radius:50%;background:var(--soft);color:var(--acc);display:grid;place-items:center;font-weight:600;font-size:13px;z-index:1}
+ol.flow li:not(:last-child)::after{content:"";position:absolute;left:14px;top:50%;height:100%;width:2px;background:var(--line)}
+.tag{font-size:12px;border-radius:99px;padding:3px 10px;border:1px solid var(--line);color:var(--mute);white-space:nowrap}
+.tag.ok{border-color:var(--acc2);color:var(--ink)}.tag.ok::before{content:"● ";color:var(--acc2)}
+.note{border-left:4px solid var(--acc2);background:var(--soft);border-radius:0 10px 10px 0;padding:12px 14px}
+.rec{background:var(--soft);border-radius:14px;padding:16px 18px;margin-top:20px}.rec ul{margin:8px 0 0;padding-left:18px}
+.msg{margin-top:12px;font-weight:600}.msg.bad{color:var(--bad)}
+dl{display:grid;grid-template-columns:150px minmax(0,1fr);gap:0;margin:16px 0 20px}dt,dd{margin:0;padding:9px 0;border-bottom:1px solid var(--line)}dt{color:var(--mute)}dd{overflow-wrap:anywhere;white-space:pre-line;font-weight:500}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--soft);padding:10px;border-radius:8px;font-size:12px}
+@media (max-width:700px){.wrap{grid-template-columns:minmax(0,1fr)}nav{flex-direction:row;overflow-x:auto}nav button{font-size:0;gap:0;padding:4px}nav button::before{font-size:13px}nav button[aria-current="step"]{font-size:14px;gap:8px;white-space:nowrap}main{padding:20px}.grid,dl{grid-template-columns:minmax(0,1fr)}dt{border:0;padding-bottom:0}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip,.sug{padding:6px 12px;border-radius:99px;border:1.5px solid var(--line);background:none;color:var(--ink);font-size:13px;font-weight:500;overflow-wrap:anywhere;text-align:left}
+.chip{border-color:var(--acc);background:var(--soft)}.sug{border-style:dashed;color:var(--mute)}
+.card{border:1.5px solid var(--line);border-radius:14px;padding:16px;margin-top:14px}.card.ok{border-color:var(--acc2)}
+.card h3 .tag{margin-left:10px;vertical-align:middle;font-family:Figtree,sans-serif}.card h3{margin:0;font:700 17px "Bricolage Grotesque",sans-serif}.card ol{padding-left:20px;margin:12px 0}.card li{margin:6px 0}.card li span{display:block;color:var(--mute);font-size:13px}
+.card .btn{display:inline-block;text-decoration:none;margin-right:10px;vertical-align:middle;padding:8px 16px}.card .opt{display:inline-flex;vertical-align:middle}
+</style>
+</head>
+<body>
+<header><div class="inner"><div><h1>Twój asystent rekrutacji</h1><p>Siedem krótkich kroków i możemy szukać. Wszystko zmienisz później.</p></div><button class="btn alt" id="demo" type="button" hidden>Wypełnij danymi testowymi</button></div></header>
+<div class="wrap">
+<nav id="nav" aria-label="Kroki"></nav>
+<main>
+<div class="prog" aria-hidden="true"><i id="pg"></i></div>
+<section data-name="Jak to działa">
+<h2>Od oferty do zatrudnienia</h2>
+<ol class="flow">
+<li>Oferty z portali i stron firm, bez powtórek</li>
+<li>Ocena dopasowania do Twoich faktów</li>
+<li>Strategia dla oferty</li>
+<li>CV i list motywacyjny</li>
+<li>Aplikowanie po Twojej akceptacji</li>
+<li>Tracker statusów</li>
+<li>Followupy jako szkice</li>
+<li>Śledzenie odpowiedzi</li>
+<li>Fokusy na tydzień</li>
+<li>Zadania i wydarzenia w kalendarzu</li>
+<li>Wnioski z odpowiedzi</li>
+</ol>
+<p class="note"><strong>Zawsze po Twojej stronie:</strong> logowanie, hasła, CAPTCHA, zgody i akceptacja każdej wysyłki.<br><strong>Zawsze po mojej:</strong> w CV i listach niczego nie zmyślam, piszę tylko to, co wynika z Twojego CV i tego, co mi powiesz.</p>
+</section>
+<section data-name="O Tobie" hidden>
+<h2>Podstawowe informacje</h2>
+<div class="grid"><div><label for="name">Imię i nazwisko</label><input id="name" autocomplete="name"></div><div><label for="email">E-mail do aplikacji</label><input id="email" type="email" autocomplete="email"></div><div><label for="phone">Telefon</label><input id="phone" type="tel" autocomplete="tel"></div><div><label for="city">Miasto</label><input id="city"></div><div><label for="linkedin">LinkedIn</label><input id="linkedin" type="url" placeholder="https://linkedin.com/in/…"></div><div><label for="langs">Języki i poziomy</label><input id="langs" placeholder="np. polski ojczysty, angielski B2"></div><div class="full"><label for="roles">Stanowiska, których szukasz</label><textarea id="roles" rows="3" placeholder="Jedno w linii"></textarea></div><div><label for="mode">Tryb pracy</label><select id="mode"><option>Zdalnie lub hybrydowo</option><option>Tylko zdalnie</option><option>Hybrydowo</option><option>Dowolny</option></select></div><div><label for="salary">Minimalne oczekiwania finansowe</label><input id="salary" placeholder="kwota, netto/brutto, B2B/UoP"></div><div><label for="contract">Preferowana umowa</label><select id="contract"><option>Bez znaczenia</option><option>UoP</option><option>B2B</option></select></div><div><label for="stretch">Pokazywać role ambitne (większa marka, inny poziom)?</label><select id="stretch"><option>Tak</option><option>Nie</option></select></div><div class="full"><label for="skip">Firmy do pominięcia (np. obecny pracodawca)</label><input id="skip" placeholder="po przecinku"></div><div class="full"><label for="no">Czego nie chcesz</label><textarea id="no" rows="2" placeholder="np. praca stacjonarna poza moim miastem"></textarea></div></div>
+</section>
+<section data-name="CV i szablon" hidden>
+<h2>CV i szablon</h2>
+<p class="hint">CV i szablon w PDF, zdjęcie w JPG lub PNG. Plik DOCX zapisz najpierw jako PDF.</p>
+<div class="drop"><label for="f_cv">Aktualne CV (PDF)</label><input id="f_cv" type="file" accept="application/pdf"><p class="hint" id="s_cv"></p></div>
+<div class="drop"><label for="f_tpl">Szablon, którego wygląd mam zachować (PDF)</label><input id="f_tpl" type="file" accept="application/pdf"><p class="hint" id="s_tpl">Jeśli Twoje CV ma już właściwy wygląd, zostaw puste.</p></div>
+<div class="drop"><label for="f_photo">Zdjęcie (opcjonalnie)</label><input id="f_photo" type="file" accept="image/jpeg,image/png"><p class="hint" id="s_photo"></p></div>
+</section>
+<section data-name="Narzędzia" hidden>
+<h2>Narzędzia</h2>
+<label for="folder">Folder na CV i listy</label>
+<select id="folder"><option>Wybiorę w oknie Findera lub Eksploratora</option><option>Utwórz folder „Rekrutacje” w moich Dokumentach</option></select>
+<p class="note">Po zapisie, w aplikacji Claude na komputerze, kliknij w czacie <strong>+</strong>, potem <strong>„Add folder”</strong> i wskaż folder w oknie systemowym. Przy opcji z Dokumentami wskaż Dokumenty.</p>
+<label for="tracker">Tracker aplikacji</label><select id="tracker"><option>Google Sheets</option><option>Notion</option></select>
+<label for="mail">Poczta</label><select id="mail"><option>Gmail</option><option>Inna</option></select>
+<label for="cal">Kalendarz</label><select id="cal"><option>Google Calendar</option><option>Bez kalendarza</option></select>
+<label for="browser">Przeglądarka do formularzy</label><select id="browser"><option>Wbudowana w aplikację Claude</option><option>Claude in Chrome</option><option>Wypełniam sam</option></select>
+<fieldset><legend>Gdzie szukać ofert</legend>
+<label class="opt"><input type="checkbox" name="src" id="src2" value="Rocket Jobs" checked>Rocket Jobs</label>
+<label class="opt"><input type="checkbox" name="src" id="src3" value="pracuj.pl" checked>pracuj.pl</label>
+<label class="opt"><input type="checkbox" name="src" id="src4" value="Just Join IT" checked>Just Join IT</label>
+<label class="opt"><input type="checkbox" name="src" id="src1" value="OLX" checked>OLX</label>
+<label class="opt"><input type="checkbox" name="src" id="src5" value="Strony karier firm" checked>Strony karier firm</label>
+<label class="opt"><input type="checkbox" name="src" id="src6" value="Systemy rekrutacyjne" checked>Systemy rekrutacyjne firm</label>
+<label class="opt"><input type="checkbox" name="src" id="src7" value="Agencje rekrutacyjne" checked>Agencje rekrutacyjne</label>
+<label class="opt"><input type="checkbox" name="src" id="src8" value="theprotocol.it" checked>theprotocol.it</label>
+<label class="opt"><input type="checkbox" name="src" id="src9" value="Wyszukiwarka" checked>Wyszukiwarka internetowa</label></fieldset>
+<label for="kw">Dodatkowe słowa kluczowe (opcjonalnie)</label><textarea id="kw" rows="3" placeholder="Jedno w linii. Puste: szukam po stanowiskach z kroku „O Tobie”."></textarea>
+<p class="hint">LinkedIn blokuje automatyczne przeglądanie, więc go nie przeszukuję.</p>
+</section>
+<section data-name="Podłączanie" hidden>
+<h2>Podłącz narzędzia</h2>
+<p class="hint">Po kolei, jedno po drugim. Lista pasuje do tego, co wybrałeś w poprzednim kroku. Kliknij „Sprawdź połączenia”, a to, co już działa, odhaczy się samo. Folder i aplikację odhaczasz ręcznie.</p>
+<div id="rec" aria-live="polite"></div>
+</section>
+<section data-name="Zasady" hidden>
+<h2>Jak mam pracować</h2>
+<label for="apply">Aplikowanie</label><select id="apply"><option>Wypełniam i wysyłam po Twojej akceptacji</option><option>Tylko przygotowuję materiały</option></select>
+<label for="days">Followup po ilu dniach ciszy</label><input id="days" type="number" min="3" max="30" value="7">
+<label for="run">Codzienne sprawdzanie o godzinie</label><input id="run" type="time" value="08:13">
+<label for="focus">Czym mają być fokusy</label><select id="focus"><option>Priorytety na tydzień</option><option>Bloki czasu w kalendarzu</option><option>Jedno i drugie</option></select>
+</section>
+<section data-name="Zapis" hidden>
+<h2>Sprawdź i zapisz</h2>
+<dl id="sum"></dl>
+<button class="btn" id="save" type="button">Zapisz konfigurację</button>
+<p class="msg" id="msg" role="status"></p>
+<pre id="raw" hidden></pre>
+</section>
+<div class="bar"><button class="btn alt" id="prev" type="button">Wstecz</button><button class="btn" id="next" type="button">Dalej</button></div>
+</main>
+</div>
+<script>
+const $=id=>document.getElementById(id),secs=[...document.querySelectorAll('section')];
+const F=['name','email','phone','city','linkedin','langs','roles','kw','mode','salary','contract','stretch','skip','no','folder','tracker','mail','cal','browser','apply','days','run','focus'];
+const KEY='onboarding-draft';let step=0,files={},db=null,touched=false;
+function state(){const s={};F.forEach(i=>s[i]=$(i).value);s.sources=[...document.querySelectorAll('[name=src]:checked')].map(e=>e.value);s.files=files;s.done=done;s.step=step;return s}
+function fill(s){if(!s)return;F.forEach(i=>{if(s[i]!=null){const d=$(i).value;$(i).value=s[i];if($(i).tagName==='SELECT'&&$(i).selectedIndex<0)$(i).value=d}});document.querySelectorAll('[name=src]').forEach(e=>e.checked=!s.sources||s.sources.map(x=>({'rocketjobs.pl':'Rocket Jobs','justjoin.it':'Just Join IT','Strony firm':'Strony karier firm'}[x]||x)).includes(e.value));files=s.files||{};done=s.done||[];renderTags();for(const k in files)$('s_'+k).textContent='Zapisany plik: '+files[k].name}
+function draft(){try{localStorage.setItem(KEY,JSON.stringify(state()))}catch(e){}}
+let done=[];
+const PROBE={'Gmail':['list_labels',{}],'Google Calendar':['list_calendars',{}],'Google Drive':['list_recent_files',{pageSize:1}],'Google Sheets':['get_spreadsheet',{spreadsheetId:'test-polaczenia'}],'Notion':['notion-get-teams',{}]};
+const LABEL={ok:'Połączone',no:'Niepodłączone',reauth:'Zaloguj się ponownie',ask:'Nie sprawdzone',err:'Nie udało się sprawdzić',busy:'Sprawdzam…'};
+let mcp=null,status={};
+function mark(n,v){status[n]=v;if(v==='ok'&&!done.includes(n))done=[...done,n];if(v==='no'||v==='reauth')done=done.filter(x=>x!==n)}
+async function listStatus(){if(!mcp)return;try{const r=await mcp.listTools();for(const n in PROBE){const x=r.servers.find(v=>v.server===n);
+mark(n,!x?'no':x.authStatus==='needs_reauth'?'reauth':x.authStatus==='connected'&&x.tools.length?'ok':'ask')}}catch(e){}recs();draft()}
+async function probe(){const names=Object.keys(PROBE).filter(n=>$('rec').querySelector('[data-n="'+n+'"]'));
+for(const n of names){mark(n,'busy');recs();const[t,a]=PROBE[n];
+try{await mcp.callTool(n,t,a,{cache:false});mark(n,'ok')}catch(e){mark(n,e.code==='tool_error'?'ok':e.code==='server_not_connected'?'no':e.code==='needs_reauth'?'reauth':'err')}recs()}draft()}
+function el(t,text,cls){const e=document.createElement(t);if(text)e.textContent=text;if(cls)e.className=cls;return e}
+function recs(){const s=state(),need=[];
+const con=(n,why)=>need.push({n,why,steps:[['Otwórz stronę Plugins','Kliknij przycisk poniżej albo „Plugins” w bocznym menu Claude.'],['Wyszukaj „'+n+'” i otwórz','Wpisz nazwę w wyszukiwarce.'],['Kliknij „Connect”','Widzisz „Disconnect”? Już jest podłączone, odhacz i idź dalej.'],['Zaloguj się do Google i zezwól','Wybierz konto, na które przychodzą Ci maile o pracę.']],link:true});
+if(s.tracker==='Notion')need.push({n:'Notion',why:'tracker aplikacji',steps:[['Otwórz stronę Plugins','Kliknij przycisk poniżej.'],['Wyszukaj „Notion” i otwórz',''],['Kliknij „Connect” i zaloguj się','Zezwól na dostęp do swojej przestrzeni.']],link:true});
+else{con('Google Drive','arkusz z aplikacjami');con('Google Sheets','tracker aplikacji')}
+if(s.mail==='Gmail')con('Gmail','odpowiedzi rekruterów i szkice followupów');
+if(s.cal==='Google Calendar')con('Google Calendar','terminy i zadania');
+need.push({n:'Aplikacja Claude na komputerze',why:'folder na pliki i formularze',steps:[['Otwórz aplikację Claude na komputerze','Telefon do tego nie wystarczy.'],['Wejdź w tę rozmowę','Zostaw aplikację otwartą.'],['Kliknij „+”, potem „Add folder”','Wskaż folder w oknie Findera lub Eksploratora.']]});
+const check=el('button','Sprawdź połączenia','btn');check.type='button';check.id='check';check.onclick=probe;
+$('rec').replaceChildren(...(mcp?[check]:[el('p','Tutaj nie mogę sprawdzić połączeń. Odhacz ręcznie.','hint')]),...need.map((x,i)=>{const c=el('div','','card'+(done.includes(x.n)?' ok':''));
+c.dataset.n=x.n;const h=el('h3',(i+1)+'. '+x.n);if(mcp&&PROBE[x.n])h.append(el('span',LABEL[status[x.n]||'ask'],'tag'+(status[x.n]==='ok'?' ok':'')));c.append(h,el('p','Po co: '+x.why,'hint'));const o=el('ol');
+x.steps.forEach(([a,b])=>{const li=el('li');li.append(el('strong',a));if(b)li.append(el('span',b));o.append(li)});c.append(o);
+if(x.link){const a=el('a','Otwórz Plugins','btn');a.href='https://claude.ai/plugins';a.target='_blank';a.rel='noopener';c.append(a)}
+const l=el('label','','opt'),k=el('input');k.type='checkbox';k.checked=done.includes(x.n);k.id='done'+i;
+k.onchange=()=>{done=k.checked?[...done,x.n]:done.filter(n=>n!==x.n);c.classList.toggle('ok',k.checked);touched=true;draft()};
+l.append(k,'Zrobione');c.append(l);return c}),
+el('p','Nie wychodzi? Napisz w czacie np. „podłącz Gmail”, a pokażę Ci przycisk do połączenia.','note'),
+...(s.mail==='Gmail'?[]:[el('p','Automaty pocztowe działają na razie tylko z Gmailem.','hint')]),
+el('p','Na LinkedIn aplikujesz sam (Easy Apply).','hint'))}
+function summary(){const s=state();const rows=[['Osoba',s.name],['Stanowiska',s.roles],['CV',files.cv&&files.cv.name],['Szablon',files.tpl?files.tpl.name:'jak w CV'],['Folder',s.folder],['Tracker',s.tracker],['Gdzie szukam',s.sources.join(', ')],['Aplikowanie',s.apply],['Followup',s.days+' dni'],['Fokusy',s.focus]];
+$('sum').replaceChildren(...rows.flatMap(([k,v])=>{const a=document.createElement('dt'),b=document.createElement('dd');a.textContent=k;b.textContent=v||'brak';return[a,b]}))}
+function show(n){step=Math.max(0,Math.min(secs.length-1,n));secs.forEach((s,i)=>s.hidden=i!==step);
+[...$('nav').children].forEach((b,i)=>i===step?b.setAttribute('aria-current','step'):b.removeAttribute('aria-current'));
+$('pg').style.width=(step+1)/secs.length*100+'%';[...$('nav').children].forEach((b,i)=>b.classList.toggle('done',i<step));
+$('prev').style.visibility=step?'visible':'hidden';$('next').hidden=step===secs.length-1;recs();summary();draft()}
+secs.forEach((s,i)=>{const b=document.createElement('button');b.type='button';b.textContent=s.dataset.name;b.onclick=()=>show(i);$('nav').append(b)});
+$('prev').onclick=()=>show(step-1);$('next').onclick=()=>show(step+1);
+document.querySelector('main').addEventListener('input',e=>{if(e.target.type!=='file'&&!e.target.id.startsWith('done')){touched=true;recs();summary();draft()}});
+let assets=null;
+['cv','tpl','photo'].forEach(k=>$('f_'+k).onchange=async e=>{const f=e.target.files[0];if(!f)return;const o=$('s_'+k);
+if(!assets){o.textContent='Tutaj nie da się zapisać pliku. Dodaj go w czacie.';return}
+o.textContent='Przesyłam…';try{const r=await assets.upload(f);files[k]={id:r.id,name:f.name};touched=true;o.textContent='Zapisany plik: '+f.name;summary();draft();await persist()}catch(err){o.textContent='Nie udało się: '+err.message}});
+async function persist(){if(!db)return false;const s=state();delete s.step;s.savedAt=new Date().toISOString();await db.doc('config/profile').set(s);return true}
+$('save').onclick=async()=>{const m=$('msg'),s=state();m.className='msg';
+const miss=[!s.name&&'imię i nazwisko',!files.cv&&db&&'CV'].filter(Boolean);
+if(miss.length){m.className='msg bad';m.textContent='Uzupełnij: '+miss.join(', ')+'.';return}
+m.textContent='Zapisuję…';try{if(await persist()){m.textContent='Zapisane. Teraz w czacie dodaj folder (+, „Add folder”) i napisz: „onboarding gotowy”.';return}}catch(e){}
+m.className='msg bad';m.textContent='Zapis się nie udał. Skopiuj poniższy tekst i wklej go w czacie.';$('raw').hidden=false;$('raw').textContent=JSON.stringify(s,null,1)};
+if(location.hash==='#test')$('demo').hidden=false;
+$('demo').onclick=()=>{fill({name:'Jan Testowy',email:'jan.testowy@example.com',phone:'+48 000 000 000',city:'Poznań',linkedin:'https://linkedin.com/in/jan-testowy-przyklad',langs:'polski ojczysty, angielski B2',roles:'Customer Success Manager\nTeam Leader Customer Support',salary:'10 000 PLN netto, B2B',no:'praca stacjonarna poza Poznaniem',sources:['Rocket Jobs','pracuj.pl','Wyszukiwarka'],files});touched=true;recs();summary();draft()};
+const TAGS={roles:['Wpisz stanowisko i naciśnij Enter',['Specjalista ds. sprzedaży','Specjalista ds. obsługi klienta','Księgowa / Księgowy','Specjalista ds. marketingu','Specjalista ds. HR','Asystentka / Asystent biura','Programista','Analityk danych','Project Manager','Specjalista ds. logistyki','Magazynier','Kierowca']],
+langs:['np. angielski B2, potem Enter',['polski ojczysty','angielski B2','angielski C1','niemiecki B1']],
+no:['Wpisz i naciśnij Enter',['praca tylko stacjonarna','cold calling','praca zmianowa','częste delegacje']]};
+const items=id=>$(id).value.split(/\n|,/).map(x=>x.trim()).filter(Boolean);
+const chip=(cls,text,label,fn)=>{const b=document.createElement('button');b.type='button';b.className=cls;b.textContent=text;b.setAttribute('aria-label',label);b.onclick=fn;return b};
+function setItems(id,list){$(id).value=[...new Set(list)].join($(id).tagName==='INPUT'?', ':'\n');touched=true;renderTags();summary();draft()}
+function addTyped(id){const i=$(id+'_in'),v=i.value.split(',').map(x=>x.trim()).filter(Boolean);if(!v.length)return;i.value='';setItems(id,[...items(id),...v])}
+function renderTags(){for(const id in TAGS){const have=items(id),low=have.map(x=>x.toLowerCase());
+$(id+'_c').replaceChildren(...have.map(t=>chip('chip',t+'  ×','Usuń: '+t,()=>setItems(id,items(id).filter(x=>x!==t)))));
+$(id+'_s').replaceChildren(...TAGS[id][1].filter(t=>!low.includes(t.toLowerCase())).map(t=>chip('sug','+ '+t,'Dodaj: '+t,()=>setItems(id,[...items(id),t]))))}}
+for(const id in TAGS){const f=$(id),i=document.createElement('input'),c=document.createElement('div'),g=document.createElement('div');
+i.id=id+'_in';i.placeholder=TAGS[id][0];i.autocomplete='off';c.id=id+'_c';g.id=id+'_s';c.className=g.className='chips';
+f.hidden=true;f.style.display='none';f.after(i,c,g);f.parentElement.querySelector('label').htmlFor=i.id;
+i.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();addTyped(id)}};i.onblur=()=>setTimeout(()=>addTyped(id),150)}
+renderTags();
+function start(hot){let d=hot&&hot.step!=null?hot:null;if(!d){try{d=JSON.parse(localStorage.getItem(KEY))}catch(e){}}fill(d);if(d)touched=true;show(d?d.step||0:0);connect()}
+async function connect(){if(!window.claude)return;
+claude.use('assets').then(a=>assets=a);claude.use('mcp').then(m=>{mcp=m;recs();listStatus()});db=await claude.use('db');if(!db)return;
+try{const snap=await db.doc('config/profile').get();if(snap.exists&&!touched){fill({...snap.data()});recs();summary()}}catch(e){}}
+window.claude?.hot?.snapshot(()=>state());
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+</script>
+</body>
+</html>

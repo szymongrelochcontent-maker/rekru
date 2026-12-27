@@ -1,0 +1,5 @@
+{
+  "name": "asystent-rekrutacji",
+  "version": "1.0.0",
+  "description": "Prowadzi kandydata od szukania ofert na portalach, przez ocenę ofert, CV i list, po tracker, followupy i kalendarz. Dane kandydata zostają poza pluginem."
+}

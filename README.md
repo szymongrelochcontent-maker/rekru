@@ -1,30 +1,42 @@
-# Asystent rekrutacji (0.8.0)
-Plugin dla Claude: od szukania ofert na portalach po followupy. **Nie zawiera żadnych danych kandydata** - profil, CV, oferty i tracker zostają w folderze i na kontach użytkownika.
+# Asystent rekrutacji (1.0.0)
+Wtyczka do Claude, która prowadzi szukanie pracy: znajduje oferty, ocenia dopasowanie, przygotowuje CV i listy, pomaga aplikować, pilnuje statusów i followupów. Do tego pulpit z wszystkimi rekrutacjami na komputer i telefon.
 
-Skille: start, oferty, ocena, obserwowane, dokumenty, aplikowanie, tracker, followup, codzienne, feedback, pulpit.
-Potrzebne: Gmail, Kalendarz Google, Google Sheets (Notion opcjonalnie), przeglądarka, folder na pliki, Python z `python-docx` i `Pillow`, LibreOffice (PDF).
+Nic nie wychodzi bez Twojej zgody. Twoje dane zostają w Twoim folderze i na Twoich kontach; w tym repozytorium nie ma niczyich danych.
 
 ## Instalacja
-Zawsze z tego repo, nie z pliku .zip, bo tylko wtedy działają aktualizacje. W Claude: Plugins > Add > Add marketplace > `szymongrelochcontent-maker/rekru`, dodaj "asystent-rekrutacji" i włącz "Sync automatically". Konto GitHub nie jest potrzebne. Szczegóły i Claude Code: `references/instalacja.md`.
+Potrzebujesz konta Claude, aplikacji Claude na komputerze i konta Google. Konto GitHub nie jest potrzebne.
+1. Wejdź na [claude.ai/plugins](https://claude.ai/plugins) i kliknij **Add**, potem **Add marketplace**.
+2. Wpisz `szymongrelochcontent-maker/rekru`.
+3. Przy „asystent-rekrutacji” kliknij **Add**.
+4. Przy tym źródle włącz **Sync automatically**, żeby dostawać aktualizacje.
+5. Otwórz nowy czat w aplikacji Claude na komputerze i napisz: **Skonfiguruj asystenta rekrutacji**.
 
-Start: "Skonfiguruj asystenta rekrutacji".
+Dalej prowadzi Cię kreator: dane, CV, podłączenie Google i folder na pliki. Na końcu asystent tworzy Twój arkusz i pulpit.
 
-Przed każdym commitem: `python3 scripts/prywatnosc.py <ścieżka do profil.json>`.
-Testy (fikcyjny kandydat): `python3 tests/test_plugin.py`.
+Claude Code: `/plugin install asystent-rekrutacji --marketplace szymongrelochcontent-maker/rekru`
 
-## Pulpit
-`assets/pulpit.html` to prywatny artefakt czytający arkusz na żywo: etapy rekrutacji, terminy na 14 dni, zapisane oferty i szczegóły każdej aplikacji. Można go zainstalować jako aplikację z poziomu aplikacji Claude na komputerze. Status zmienia się na liście, a zapis trafia do arkusza (z cofnięciem). Przy trwających rekrutacjach jest link do rozmowy mailowej. Wpisy bez zmian od ponad 45 dni trafiają do Archiwum.
+## Pulpit na komputerze i telefonie
+- **Komputer:** otwórz pulpit w aplikacji Claude i kliknij „Zainstaluj na komputerze”.
+- **Telefon:** pulpit jest w aplikacji Claude, w zakładce Artifacts. Ikona na ekranie: otwórz go przez claude.ai w Safari lub Chrome i wybierz „Do ekranu początkowego” (iPhone) albo „Dodaj do ekranu głównego” (Android).
 
-## Szukanie ofert
-Portale i słowa kluczowe są w profilu, wzory adresów w `assets/portale.json`. Plan zapytań na dziś: `python3 scripts/szukaj.py profil.json`. Gdy lista portalu się nie otwiera, plugin szuka tych samych ofert wyszukiwarką zawężoną do jego domeny. Wyniki bez daty lub starsze niż 7 dni są oznaczane "do potwierdzenia". Poczta służy tylko do statusów. LinkedIn nie jest przeszukiwany.
+Pokazuje etapy, terminy, zapisane oferty i linki do rozmów mailowych. Status zmienisz na liście, a zapis trafi do arkusza. Wpisy bez zmian od ponad 45 dni trafiają do Archiwum.
 
-## Baza firm
-Każda znaleziona oferta z firmowego systemu rekrutacyjnego dopisuje firmę do karty Obserwowane. Potem `scripts/firmy.py` czyta jej publiczną listę ofert u źródła (Greenhouse, Lever, Ashby, Recruitee, Workable), z poszanowaniem robots.txt. Czytanie wprost wymaga dostępu do: boards-api.greenhouse.io, api.lever.co, api.eu.lever.co, api.ashbyhq.com, *.recruitee.com, apply.workable.com. Bez niego plugin otwiera do 10 list na przebieg narzędziem do pobierania stron. Firmy bez ogłoszeń: sygnały i pojedyncze szkice wiadomości, nigdy wysyłka hurtowa.
-
-## Tempo i zużycie
-Zapisywane są wszystkie znalezione oferty. Jeden przebieg otwiera najwyżej 10, reszta czeka w kolejce. Obsługa: do 5 aplikacji i do 5 nowych CV dziennie, w dni robocze. Zapisane nieobsłużone oferty są sprawdzane, czy nadal są aktualne (do 10 otwarć na przebieg). CV są wielokrotnego użytku: dla oferty powstaje najpierw szablon treści, potem porównanie z gotowymi CV, a nowy plik dopiero, gdy żadne nie pasuje. Limity zmienia się w `zasady` w profil.json.
+## Co napisać w czacie
+| Chcę | Napisz |
+|---|---|
+| znaleźć oferty | „znajdź oferty” |
+| ocenić ogłoszenie | „oceń ofertę” i link |
+| przygotować dokumenty | „dopasuj CV do oferty” |
+| aplikować | „aplikuj” albo przycisk „Aplikuj teraz” w pulpicie |
+| zobaczyć, co z aplikacjami | „zaktualizuj tracker” |
+| przypomnieć się rekruterom | „przygotuj followupy” (powstają tylko szkice) |
+| zaplanować tydzień | „fokusy” |
 
 ## Ograniczenia
-- CV ma jeden układ z ustawianą czcionką i kolorami; dowolnego szablonu nie odwzoruje 1:1.
-- Kontrola faktów w liście obejmuje liczby; zdania opisowe trzeba przeczytać.
 - Poczta: tylko Gmail.
+- LinkedIn nie jest przeszukiwany, a Easy Apply klikasz samodzielnie.
+- Hasła, CAPTCHA i zgody (RODO) zawsze należą do Ciebie.
+- CV ma jeden układ z ustawianą czcionką i kolorami; dowolnego szablonu nie odwzoruje 1:1.
+- List i CV przeczytaj przed wysłaniem: automatyczna kontrola obejmuje liczby, nie opisy.
+
+Szczegóły techniczne: [docs/technicznie.md](docs/technicznie.md).

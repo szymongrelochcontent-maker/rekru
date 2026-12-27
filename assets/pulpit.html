@@ -48,7 +48,7 @@ button,select,input{font:inherit;color:inherit}button{cursor:pointer}
 <select id="who" aria-label="Czyje rekrutacje" hidden></select>
 <span class="small" id="when" role="status"></span>
 <button class="btn" id="refresh" type="button" hidden>Odśwież</button>
-<button class="btn" id="cfgb" type="button" aria-expanded="false" aria-controls="cfg">Arkusze</button>
+<button class="btn" id="cfgb" type="button" aria-expanded="false" aria-controls="cfg">Ustawienia</button>
 <button class="btn main" id="inst" type="button" hidden></button></div>
 <p class="msg" id="msg" role="status">Łączę z arkuszem…</p>
 <div class="hero" id="board" hidden><h1 id="n"></h1><p id="lead"></p><div class="road first" id="road"></div></div>
@@ -64,7 +64,10 @@ label{font-weight:600;font-size:14px;display:block}label input{width:100%;margin
 <p class="mute" style="margin-top:6px">Pulpit czyta arkusz i zapisuje w nim tylko statusy, które zmienisz na liście.</p>
 <div id="cfgl"></div>
 <form id="add"><label for="nm">Kandydat<input id="nm" autocomplete="off" required></label><label for="ln">Link do arkusza Google<input id="ln" autocomplete="off" required placeholder="https://docs.google.com/spreadsheets/d/…"></label><button class="btn main">Dodaj arkusz</button></form>
-<p class="msg" id="cfgm" role="status"></p></div></section>
+<p class="msg" id="cfgm" role="status"></p>
+<h2 style="margin-top:22px">Na komputerze i telefonie</h2>
+<p style="margin-top:8px;max-width:75ch"><strong>Komputer:</strong> otwórz pulpit w aplikacji Claude i kliknij „Zainstaluj na komputerze”. Dostanie własne okno i ikonę.</p>
+<p style="margin-top:8px;max-width:75ch"><strong>Telefon:</strong> w aplikacji Claude pulpit jest w zakładce Artifacts. Żeby mieć ikonę, wejdź na claude.ai w Safari (iPhone) lub Chrome (Android), otwórz pulpit z Artifacts i wybierz w menu przeglądarki „Do ekranu początkowego” albo „Dodaj do ekranu głównego”.</p></div></section>
 
 <style>
 .dl{padding-block:36px 8px}#dll{list-style:none;margin:16px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:14px}

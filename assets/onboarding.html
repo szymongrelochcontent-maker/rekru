@@ -10,7 +10,7 @@
 :root{--bg:#eef2fb;--card:#fff;--ink:#141a33;--mute:#5a6284;--line:#dbe0f0;--acc:#3d46d6;--acc2:#0e9f8a;--accink:#fff;--soft:#eceefd;--bad:#b3341f;--hero:#171b45;--heroink:#f2f3ff;--heromute:#b4b9e8;--shadow:0 18px 50px -24px rgba(28,34,90,.35)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d1022;--card:#161a33;--ink:#eceeff;--mute:#a2a8ce;--line:#2a3056;--acc:#8b93ff;--acc2:#3fd0b8;--accink:#0d1022;--soft:#22274a;--bad:#ff9a85;--hero:#1c2152;--shadow:none;color-scheme:dark}}
 :root[data-theme="dark"]{--bg:#0d1022;--card:#161a33;--ink:#eceeff;--mute:#a2a8ce;--line:#2a3056;--acc:#8b93ff;--acc2:#3fd0b8;--accink:#0d1022;--soft:#22274a;--bad:#ff9a85;--hero:#1c2152;--shadow:none;color-scheme:dark}
-*{box-sizing:border-box}
+*{box-sizing:border-box}[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 Figtree,system-ui,sans-serif}
 h1,h2{font-family:"Bricolage Grotesque",Figtree,sans-serif;line-height:1.12;margin:0;text-wrap:balance}
 h1{font-size:clamp(28px,5vw,40px);letter-spacing:-.02em}h2{font-size:25px;margin-bottom:6px;letter-spacing:-.01em}
@@ -67,7 +67,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--soft);padding:1
 </style>
 </head>
 <body>
-<header><div class="inner"><div><h1>Twój asystent rekrutacji</h1><p>Siedem krótkich kroków i możemy szukać. Wszystko zmienisz później.</p></div><button class="btn alt" id="demo" type="button">Wypełnij danymi testowymi</button></div></header>
+<header><div class="inner"><div><h1>Twój asystent rekrutacji</h1><p>Siedem krótkich kroków i możemy szukać. Wszystko zmienisz później.</p></div><button class="btn alt" id="demo" type="button" hidden>Wypełnij danymi testowymi</button></div></header>
 <div class="wrap">
 <nav id="nav" aria-label="Kroki"></nav>
 <main>
@@ -199,6 +199,7 @@ const miss=[!s.name&&'imię i nazwisko',!files.cv&&db&&'CV'].filter(Boolean);
 if(miss.length){m.className='msg bad';m.textContent='Uzupełnij: '+miss.join(', ')+'.';return}
 m.textContent='Zapisuję…';try{if(await persist()){m.textContent='Zapisane. Teraz w czacie dodaj folder (+, „Add folder”) i napisz: „onboarding gotowy”.';return}}catch(e){}
 m.className='msg bad';m.textContent='Zapis się nie udał. Skopiuj poniższy tekst i wklej go w czacie.';$('raw').hidden=false;$('raw').textContent=JSON.stringify(s,null,1)};
+if(location.hash==='#test')$('demo').hidden=false;
 $('demo').onclick=()=>{fill({name:'Jan Testowy',email:'jan.testowy@example.com',phone:'+48 000 000 000',city:'Poznań',linkedin:'https://linkedin.com/in/jan-testowy-przyklad',langs:'polski ojczysty, angielski B2',roles:'Customer Success Manager\nTeam Leader Customer Support',salary:'10 000 PLN netto, B2B',no:'praca stacjonarna poza Poznaniem',sources:['Rocket Jobs','pracuj.pl','Wyszukiwarka'],files});touched=true;recs();summary();draft()};
 const TAGS={roles:['Wpisz stanowisko i naciśnij Enter',['Specjalista ds. sprzedaży','Specjalista ds. obsługi klienta','Księgowa / Księgowy','Specjalista ds. marketingu','Specjalista ds. HR','Asystentka / Asystent biura','Programista','Analityk danych','Project Manager','Specjalista ds. logistyki','Magazynier','Kierowca']],
 langs:['np. angielski B2, potem Enter',['polski ojczysty','angielski B2','angielski C1','niemiecki B1']],

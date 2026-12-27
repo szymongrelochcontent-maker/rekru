@@ -43,6 +43,8 @@ check("pulpit zna wszystkie statusy i nie zawiera arkusza", all(f"['{s}'," in pu
 import datetime as _dt
 _d = _dt.date(2026, 12, 27); _w = lambda **k: dict({"status": "CV wysłane", "kontakt": "x@example.com"}, **k)
 check("archiwum po 45 dniach", [TR.archived(r, _d) for r in (_w(ostatnia_zmiana="2026-11-11"), _w(ostatnia_zmiana="2026-11-12"), _w(ostatnia_zmiana="2026-09-01", termin="2026-12-28"), _w(), _w(ostatnia_zmiana="2026-09-01", status="Odrzucone"))] == [True, False, False, False, False])
+onb_html = open(os.path.join(R, "assets/onboarding.html"), encoding="utf-8").read()
+check("klient nie widzi przycisku danych testowych", 'id="demo" type="button" hidden' in onb_html)
 check("tracker i pulpit znają link do rozmowy", TR.KOL[-1] == "rozmowa" and "r.rozmowa" in pul)
 check("zatrudnienie zamyka rekrutację", not TR.focus([_w(ostatnia_zmiana="2026-12-26", status="Zatrudnienie", termin="2026-12-28")], _d) and not TR.archived(_w(ostatnia_zmiana="2026-09-01", status="Zatrudnienie"), _d))
 check("archiwum bez followupów i fokusów", not TR.followups([_w(ostatnia_zmiana="2026-09-01")], _d, 7) and not TR.focus([_w(ostatnia_zmiana="2026-09-01", status="In Progress")], _d))

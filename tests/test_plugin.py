@@ -113,7 +113,7 @@ sp = {"role": ["Kierownik obsługi klienta"], "miasto": "Zielona Góra", "filtry
 q = jd(run("szukaj.py", tmp("sp.json", sp)))
 urls = [x["url"] for x in q["zapytania"]]
 check("adresy: polskie znaki, spacje i miasto dwuczłonowe", "https://rocketjobs.pl/oferty-pracy/zielona-gora?keyword=Kierownik+obs%C5%82ugi+klienta" in urls and "https://www.olx.pl/praca/zielona-gora/q-kierownik-obslugi-klienta/" in urls)
-check("miasto i zdalnie na każdym portalu, z zapasem", len(q["zapytania"]) == 12 and all(x["zapas"]["zapytanie"] for x in q["zapytania"]))
+check("miasto i zdalnie na każdym portalu, z zapasem", len(q["zapytania"]) == q["wszystkich"] == 18 and all(x["zapas"]["zapytanie"] for x in q["zapytania"]))
 big = dict(sp, wyszukiwanie={"slowa": [{"rola": f"R{i}", "pl": [f"r{i} a", f"r{i} b"], "en": [f"r{i} c"]} for i in range(5)], "portale": ["Rocket Jobs", "OLX", "Strony karier firm", "Nieznany", {"nazwa": "Mój", "domeny": ["example.com"]}]})
 import szukaj as S
 days = [S.today_plan(big, dt.date(2026, 12, 1) + dt.timedelta(i)) for i in range(14)]
@@ -133,8 +133,35 @@ fr = [{"firma": "Minela", "status": "In Progress", "termin": "2026-12-20"}, {"fi
 check("fokusy: ruch użytkownika, bliski termin, dopiero potem miniony", [x["firma"] for x in T.focus(fr, dt.date(2026, 12, 28))] == ["Ruch", "Bliska", "Minela"])
 old = {**json.load(open(prof, encoding="utf-8")), "zrodla": ["LinkedIn (alerty e-mail)", "rocketjobs.pl", "Strony firm"]}; op = tmp("old.json", old)
 run("profil.py", "migruj", op); nw = json.load(open(op, encoding="utf-8"))
-check("migracja starego profilu bez utraty danych", nw["wyszukiwanie"]["portale"] == ["Rocket Jobs", "Strony karier firm", "Wyszukiwarka"] and nw["zrodla_stare"] == old["zrodla"] and all(nw[k] == v for k, v in old.items() if k != "zrodla") and json.load(open(op + ".kopia", encoding="utf-8")) == old)
+check("migracja starego profilu bez utraty danych", nw["wyszukiwanie"]["portale"] == ["Rocket Jobs", "Strony karier firm", "Systemy rekrutacyjne", "Agencje rekrutacyjne", "theprotocol.it", "Wyszukiwarka"] and nw["zrodla_stare"] == old["zrodla"] and all(nw[k] == v for k, v in old.items() if k != "zrodla") and json.load(open(op + ".kopia", encoding="utf-8")) == old)
 check("ponowna migracja nic nie zmienia", "bez zmian" in run("profil.py", "migruj", op).stdout)
+
+# baza firm
+import firmy as F
+links = {"https://job-boards.greenhouse.io/acme/jobs/1": ("greenhouse", "acme"), "https://jobs.lever.co/beta/x-1": ("lever", "beta"), "https://jobs.ashbyhq.com/Gamma/2": ("ashby", "Gamma"),
+         "https://delta.recruitee.com/o/csm": ("recruitee", "delta"), "https://apply.workable.com/eps/j/3/": ("workable", "eps"), "https://www.recruitee.com/": (None, None), "https://example.com/praca": (None, None)}
+check("rozpoznaje system firmy po linku", all(F.recognize(k) == v for k, v in links.items()))
+fp = os.path.join(TMP, "firmy.csv"); F.write(fp, [{"firma": "Delta Sp. z o.o.", "typ": "startup", "stan": "aktywna"}])
+of = [{"firma": n, "link": k} for n, k in zip(["Acme", "Beta", "Gamma", "Delta", "Eps"], links)]
+r = jd(run("firmy.py", "ucz", fp, tmp("of.json", of + of))); fr = F.read(fp)
+check("baza rośnie bez powtórek i uzupełnia znaną firmę", r["razem"] == 5 and len(r["nowe_firmy"]) == 4 and fr[0]["system"] == "recruitee" and fr[0]["typ"] == "startup")
+G = lambda t, l: {"title": t, "location": {"name": l}, "absolute_url": "https://job-boards.greenhouse.io/acme/jobs/9", "first_published": "2026-12-01T10:00:00-05:00", "application_deadline": "2027-01-10T00:00:00Z"}
+data = {"acme": {"jobs": [G("Senior Customer Success Manager", "Warsaw, Poland"), G("Customer Success Manager", "Vienna"), G("Accountant", "Warsaw")]},
+        "beta": [{"text": "Customer Success Manager", "categories": {"location": "Berlin", "allLocations": ["Berlin", "Warszawa"]}, "workplaceType": "hybrid", "hostedUrl": "https://jobs.lever.co/beta/1", "createdAt": 1796000000000}],
+        "Gamma": {"jobs": [{"title": "Customer Success Manager", "location": "Remote - Germany", "isRemote": True, "jobUrl": "https://jobs.ashbyhq.com/Gamma/1"}, {"title": "Customer Success Manager DACH", "location": "Remote", "secondaryLocations": [{"location": "Poland"}], "isRemote": True, "jobUrl": "https://jobs.ashbyhq.com/Gamma/2", "publishedAt": "2026-12-20T00:00:00Z"}]},
+        "delta": {"offers": [{"title": "Kierownik obsługi klienta", "location": "Warszawa, Poland", "careers_url": "https://delta.recruitee.com/o/k", "published_at": "2026-12-18 15:10:32 UTC", "close_at": None, "status": "published"}]}}
+wp = {"wyszukiwanie": {"slowa": [{"rola": "CSM", "pl": ["kierownik obsługi klienta"], "en": ["customer success manager"]}], "lokalizacje": ["Warszawa"], "zdalnie": True}}
+got, info = F.fetch_all(fr, wp, dt.date(2026, 12, 27), lambda r: ("ok", data[r["slug"]]) if r["slug"] in data else ("siec", None))
+by = {x["link"]: x for x in got}
+check("listy firm: tylko pasująca rola i miejsce", sorted(by) == ["https://delta.recruitee.com/o/k", "https://job-boards.greenhouse.io/acme/jobs/9", "https://jobs.ashbyhq.com/Gamma/2", "https://jobs.lever.co/beta/1"] and len(got) == 4)
+check("oferta z listy firmy jest świeża i ma termin", by["https://job-boards.greenhouse.io/acme/jobs/9"]["wygasa"] == "2027-01-10" and all(x["wiek_dni"] == 0 for x in got))
+check("bez sieci adres trafia do pobrania ręcznie", [x["firma"] for x in info["do_pobrania_recznie"]] == ["Eps"])
+later = lambda d: {x["firma"] for x in F.due(fr, dt.date(2026, 12, 27) + dt.timedelta(d))}
+check("firma z trafieniem co 2 dni, nieprzeczytana od razu", later(1) == {"Eps"} and len(later(2)) == 5)
+fr[1]["trafienia"] = "0"
+check("firma bez trafień raz w tygodniu", "Acme" not in later(6) and "Acme" in later(7))
+_, bad = F.fetch_all(fr, wp, dt.date(2027, 1, 20), lambda r: ("brak", None) if r["slug"] == "acme" else ("ok", {"cos": 1}))
+check("zły adres i nieznany format zgłoszone, bez awarii", fr[1]["stan"] == "zły adres" and len(bad["problemy"]) == 5)
 
 lib = os.path.join(TMP, "CV"); os.makedirs(lib); myprof = os.path.join(TMP, "prof.json"); shutil.copy(prof, myprof); shutil.copy(os.path.join(D, "foto.png"), TMP)
 tpl = lambda **k: {"firma": "X", "stanowisko": "CSM", "sciezka": "csm", "jezyk": "pl", "naglowek": "CUSTOMER SUCCESS MANAGER", "podsumowanie": "", "punkty": ["a1", "a2"], "konieczne": ["a2"], "kompetencje": ["onboarding klientów"], **k}

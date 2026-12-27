@@ -4,5 +4,8 @@
  "Just Join IT": {"domeny": ["justjoin.it"], "miasto": "https://justjoin.it/job-offers/{miasto}?keyword={fraza+}", "zdalnie": "https://justjoin.it/job-offers/remote?keyword={fraza+}", "strona": "&page={n}"},
  "OLX": {"domeny": ["olx.pl"], "miasto": "https://www.olx.pl/praca/{miasto}/q-{fraza-}/", "zdalnie": "https://www.olx.pl/praca/q-{fraza-}-zdalnie/", "strona": "?page={n}"},
  "Strony karier firm": {"domeny": ["jobs.lever.co", "job-boards.greenhouse.io", "boards.greenhouse.io", "jobs.ashbyhq.com", "apply.workable.com"], "tylko": "en"},
+ "Systemy rekrutacyjne": {"domeny": ["recruitee.com", "traffit.com", "teamtailor.com", "jobs.smartrecruiters.com", "erecruiter.pl"]},
+ "Agencje rekrutacyjne": {"domeny": ["michaelpage.pl", "randstad.pl", "hays.pl", "antal.pl", "grafton.pl", "devire.pl", "hrk.eu"]},
+ "theprotocol.it": {"domeny": ["theprotocol.it"]},
  "Wyszukiwarka": {"domeny": []}
 }

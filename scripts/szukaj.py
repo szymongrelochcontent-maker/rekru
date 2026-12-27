@@ -6,7 +6,7 @@ from urllib.parse import quote, quote_plus
 from tracker import date, plain
 
 WZORY = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "assets", "portale.json")
-DOMYSLNE = {"limit_list": 30, "limit_stron": 3, "limit_wywolan": 70}
+DOMYSLNE = {"limit_list": 30, "limit_stron": 3, "limit_wywolan": 70, "limit_firm": 10}
 
 def slug(s):
     return "-".join(plain(s).replace("/", " ").split())

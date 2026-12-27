@@ -16,6 +16,11 @@ Czytaj `profil.json` i `references/zasady.md`. Brak profilu: skill start.
    - `archiwalna`: true, gdy strona mówi "Archiwalne", "oferta wygasła" lub podobnie.
    - `priorytet` z samego opisu, bez otwierania: 3 pasuje do roli i filtrów, 2 prawdopodobnie, 1 niejasne, 0 łamie twardy filtr albo jest z zupełnie innej dziedziny niż szukane role.
    Liczby zapisywanych ofert nie ograniczaj.
+   **Baza firm.** Wyeksportuj kartę Obserwowane do `firmy.csv` (brak karty: załóż ją z `firmy.py naglowki`), a potem:
+   - `firmy.py ucz firmy.csv oferty.json`: firmy z dzisiejszych wyników zostają w bazie.
+   - `firmy.py pobierz firmy.csv profil.json oferty_firm.json --dzis RRRR-MM-DD`: czyta oferty prosto z publicznych list firm, od razu tylko pasujące. Nie zużywa to limitu wywołań. Dołącz wynik do `oferty.json`.
+   - `do_pobrania_recznie`: powłoka nie ma dostępu do sieci. Otwórz te adresy narzędziem do pobierania stron, wypisz pasujące oferty (`wiek_dni` z daty kopii) i wpisz `ostatnio`. Powiedz użytkownikowi raz, że te listy będą czytane bez limitu, gdy doda hosty z `scripts/firmy.py` do dozwolonych w ustawieniach (Capabilities).
+   - Zapisz bazę z powrotem do karty. Oferta z wyszukiwarki, której nie ma na świeżej liście tej samej firmy: `archiwalna`: true.
 4. Zanim cokolwiek nazwiesz nowym: wyeksportuj arkusz do CSV i uruchom `tracker.py duplikaty tracker.csv oferty.json`. `duplikat` pomiń, ale uzupełnij w istniejącym wierszu brakujący link, widełki lub termin; `do_decyzji` pokaż użytkownikowi.
 5. Stan i podział (oba polecenia na tym samym eksporcie arkusza i `oferty_z_wynikiem.json`):
    - `plan.py stan tracker.csv oferty_z_wynikiem.json profil.json --dzis RRRR-MM-DD`: zapisane nieobsłużone oferty. `nieaktualne`: krok "Nieaktualna" i powód w uwagach. `potwierdzone_z_listy`: wpisz dzisiejszą datę w `sprawdzono`, bez otwierania. `do_sprawdzenia`: otwórz link i sprawdź tylko, czy nabór trwa; wpisz `sprawdzono`, a nowy termin do `wygasa`. Zakończony: "Nieaktualna". Strona się nie otwiera: to nie dowód, że nabór się skończył: zapisz w uwagach "nie udało się sprawdzić", a w `sprawdzono` datę próby, żeby nie blokowała kolejnych.

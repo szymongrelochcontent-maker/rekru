@@ -11,6 +11,6 @@ Przeczytaj `${CLAUDE_PLUGIN_ROOT}/references/zasady.md` i `references/profil.md`
 5. Zaproponuj 1-3 ścieżki pozycjonowania z ich nagłówkiem i podsumowaniem oraz listę atutów i ryzyk widocznych w CV. Zapisz po akceptacji.
 6. Z szablonu odczytaj czcionkę i kolory do `wyglad`. Układ nietypowy, którego skrypt nie odwzoruje: powiedz to od razu.
 7. `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/profil.py sprawdz profil.json`.
-8. Załóż arkusz z kartami Aplikacje, Dokumenty, Kontakty, Rozmowy (nagłówki z `tracker.py naglowki`). Ma dotychczasowy tracker: zaimportuj go (skill tracker) ZANIM przejrzysz pierwsze oferty.
+8. Załóż arkusz z kartami Aplikacje, Dokumenty, Kontakty, Rozmowy (nagłówki z `tracker.py naglowki`) i Obserwowane (`firmy.py naglowki`). Ma dotychczasowy tracker: zaimportuj go (skill tracker) ZANIM przejrzysz pierwsze oferty.
 9. Do każdej roli zaproponuj 2-4 słowa kluczowe po polsku i angielsku (`wyszukiwanie.slowa`), bo portale tytułują te same stanowiska różnie. Zapisz po akceptacji i sprawdź `szukaj.py profil.json`. Podaj limity z `references/profil.md` (oferty na przebieg, aplikacje dziennie, nowe CV) i zmień je, jeśli użytkownik chce. Zbuduj po jednym bazowym CV na ścieżkę dopiero przy pierwszej ofercie z tej ścieżki.
 10. Sprawdź pocztę, kalendarz, arkusz. Zaproponuj codzienne zadanie (skill codzienne) i utwórz je tylko po zgodzie.

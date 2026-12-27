@@ -5,7 +5,7 @@
 - fakty[]: {id, firma, stanowisko, okres, punkty[]: {id, etykieta, tekst}}
 - zawsze_eksponuj[]: id punktów, które mają być w każdym CV
 - atuty_i_ryzyka[]: {cecha, gdzie_eksponowac, gdzie_lagodzic}
-- wyszukiwanie{portale[] (nazwy z `assets/portale.json` albo własny wpis {nazwa, domeny[], miasto, zdalnie, strona}), slowa[]: {rola, pl[], en[]}, lokalizacje[], zdalnie: true|false, limit_list (30 zapytań na przebieg), limit_stron (3), limit_wywolan (70, wszystkie wyszukiwania i pobrania)}. Brak pola = domyślne: wszystkie portale, frazy z `role`, miasto i tryb z `filtry`.
+- wyszukiwanie{portale[] (nazwy z `assets/portale.json` albo własny wpis {nazwa, domeny[], miasto, zdalnie, strona}), slowa[]: {rola, pl[], en[]}, lokalizacje[], zdalnie: true|false, limit_list (30 zapytań na przebieg), limit_stron (3), limit_wywolan (70, wszystkie wyszukiwania i pobrania), limit_firm (10 list firm na przebieg, gdy powłoka nie ma sieci)}. Brak pola = domyślne: wszystkie portale, frazy z `role`, miasto i tryb z `filtry`.
 - zrodla_stare[]: dawne źródła po migracji, nieużywane
 - folder (ścieżka), folder_wybor, tracker{typ: sheets|notion, id}
 - narzedzia{poczta, kalendarz, przegladarka}, pliki{cv, szablon, zdjecie: {id, name}} (z onboardingu)

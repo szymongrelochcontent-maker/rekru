@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """profil.py z-onboardingu <onboarding.json> <profil.json> | sprawdz <profil.json> | migruj <profil.json>"""
 import json, os, shutil, sys
+from szukaj import WZORY
 
 PORTALE = {"rocketjobs.pl": "Rocket Jobs", "justjoin.it": "Just Join IT", "olx.pl": "OLX", "strony firm": "Strony karier firm"}
 
@@ -14,7 +15,9 @@ def migrate(p):
     q = {k: v for k, v in p.items() if k != "zrodla"}
     names = [PORTALE.get(x.lower(), x) for x in p["zrodla"]]
     ok = [n for n in names if n in (*PORTALE.values(), "pracuj.pl")]
-    q["wyszukiwanie"] = {"portale": ok + ["Wyszukiwarka"] if ok else []}  # pusto = wszystkie domyślne
+    with open(WZORY, encoding="utf-8") as f:
+        wide = [n for n, t in json.load(f).items() if "miasto" not in t]  # źródła bez własnej listy poszerzają wybór
+    q["wyszukiwanie"] = {"portale": list(dict.fromkeys(ok + wide)) if ok else []}  # pusto = wszystkie domyślne
     q["zrodla_stare"] = p["zrodla"]
     return q
 

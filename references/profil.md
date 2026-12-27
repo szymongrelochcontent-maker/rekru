@@ -12,5 +12,5 @@
 - zrodla_stare[]: dawne źródła po migracji, nieużywane
 - folder (ścieżka), folder_wybor, tracker{typ: sheets|notion, id}
 - narzedzia{poczta, kalendarz, przegladarka}, pliki{cv, szablon, zdjecie: {id, name}} (z onboardingu)
-- wyglad{czcionka, akcent, tlo, belka}, zdjecie, klauzula{pl, en}, styl_pisania
+- wyglad{uklad: podstawowy|klasyczny|nowoczesny|redakcyjny, czcionka, akcent (HEX), tlo, belka}. Brak `uklad` = podstawowy; `tlo` i `belka` działają tylko w nim. W pozostałych układach puste `czcionka` i `akcent` = ustawienia układu. Dalej:, zdjecie, klauzula{pl, en}, styl_pisania
 - zasady{followup_dni, godzina, aplikowanie, fokusy, limit_ofert (10 otwieranych na przebieg), wysylka_dziennie (5), dni_wysylki ([1,2,3,4,5], 1 = poniedziałek), limit_nowych_cv (5 dziennie), limit_sprawdzen (10 na przebieg)}. W nawiasach wartości domyślne; brak pola = domyślna.

@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
 """cv.py <profil.json> <zlecenie.json> <folder> - CV i list (DOCX + PDF). Wymaga python-docx; PDF wymaga LibreOffice.
+cv.py <profil.json> <zlecenie.json> <folder> --propozycje - to samo CV we wszystkich układach, w <folder>/propozycje-cv (do wyboru przez kandydata).
+Układ: wyglad.uklad w profilu (klasyczny | nowoczesny | redakcyjny | brak = podstawowy).
 Pole zlecenia "zakres": "cv" = CV wielokrotnego użytku do biblioteki (bez firmy), "list" = sam list, brak = CV i list pod jedną ofertę."""
 import datetime as dt, json, os, re, shutil, subprocess, sys, tempfile
 from docx import Document
@@ -8,7 +10,7 @@ from docx.enum.text import WD_ALIGN_PARAGRAPH as A
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
 from docx.shared import Pt, RGBColor, Twips
-import biblioteka
+import biblioteka, uklady
 
 T = {"pl": ["PODSUMOWANIE", "KLUCZOWE OSIĄGNIĘCIA", "KOMPETENCJE I NARZĘDZIA", "DOŚWIADCZENIE ZAWODOWE", "Języki", "CV", "List motywacyjny", "WYKSZTAŁCENIE", "Kursy"],
      "en": ["SUMMARY", "KEY ACHIEVEMENTS", "SKILLS & TOOLS", "WORK EXPERIENCE", "Languages", "CV (EN)", "Cover letter (EN)", "EDUCATION", "Courses"]}
@@ -113,7 +115,33 @@ def round_photo(path):
     out = os.path.join(tempfile.mkdtemp(), "foto.png"); im.save(out)
     return out
 
-def cv_doc(p, z, points, path, chosen, lang):
+def content(p, z, points, path, chosen, lang):
+    """Treść CV dla układów z uklady.py; te same reguły co w cv_doc."""
+    en = lang == "en"
+    key = [i for i in chosen if i in path.get("punkty_kluczowe", [])][:4]
+    jobs = [{"firma": f["firma"], "stanowisko": z["stanowiska_en"][f["id"]] if en else f["stanowisko"],
+             "okres": f["okres"].replace("obecnie", "present") if en else f["okres"],
+             "punkty": [points[i] for i in chosen if i in {x["id"] for x in f["punkty"]} and i not in key]} for f in p["fakty"]]
+    src = z if en else p; end = "_en" if en else ""
+    return {**person(p, z, path), "podsumowanie": z.get("podsumowanie") or path["podsumowanie"], "kluczowe": [points[i] for i in key], "praca": jobs,
+            "kompetencje": path.get("kompetencje", []), "jezyki": src.get("jezyki" + end, []), "wyksztalcenie": src.get("wyksztalcenie" + end, []),
+            "kursy": src.get("kursy" + end, []), "klauzula": p.get("klauzula", {}).get(lang)}
+
+def person(p, z, path):
+    photo = p.get("zdjecie")
+    return {"imie": p["imie_nazwisko"], "naglowek": z.get("naglowek") or path.get("naglowek") or path["nazwa"],
+            "kontakt": [p[k] for k in ("miasto", "telefon", "email", "linkedin", "portfolio") if p.get(k)],
+            "zdjecie": round_photo(photo) if photo and os.path.exists(photo) else None}
+
+def layout(p, scale=1):
+    name = p.get("wyglad", {}).get("uklad") or "podstawowy"
+    if name not in ("podstawowy", *uklady.UKLADY):
+        sys.exit(f"Nieznany układ CV: {name}. Dostępne: podstawowy, " + ", ".join(uklady.UKLADY))
+    return None if name == "podstawowy" else uklady.Uklad(name, p["wyglad"], scale)
+
+def cv_doc(p, z, points, path, chosen, lang, scale=1):
+    if u := layout(p, scale):
+        return u.cv(content(p, z, points, path, chosen, lang), lang)
     d, t = Doc(p.get("wyglad", {})), T[lang]
     d.header(p, z.get("naglowek") or path.get("naglowek") or path["nazwa"], p.get("zdjecie"))
     d.bar(t[0]); d.p(z.get("podsumowanie") or path["podsumowanie"], align=A.JUSTIFY)
@@ -153,6 +181,8 @@ def cv_doc(p, z, points, path, chosen, lang):
     return d.d
 
 def letter_doc(p, z, path, lang):
+    if u := layout(p):
+        return u.letter(person(p, z, path), f"{z['firma']}, {z['stanowisko']}, {z['data']}", z["list"])
     d = Doc(p.get("wyglad", {}))
     d.header(p, z.get("naglowek") or path.get("naglowek") or path["nazwa"], None)
     d.p(f"{z['firma']} — {z['stanowisko']}    {z['data']}", 9, color="666666", align=A.RIGHT)
@@ -164,7 +194,7 @@ def to_pdf(docx, folder):
     exe = shutil.which("soffice") or shutil.which("libreoffice")
     if not exe:
         print("UWAGA: brak LibreOffice, powstał tylko DOCX (wyeksportuj PDF z Worda/Pages)."); return None
-    subprocess.run([exe, "--headless", "--convert-to", "pdf", "--outdir", folder, docx], check=True, capture_output=True)
+    subprocess.run([exe, "--headless", "--convert-to", "pdf", "--outdir", folder, docx], check=True, capture_output=True, env=uklady.font_env())
     return docx[:-5] + ".pdf"
 
 def pages(pdf):
@@ -172,12 +202,39 @@ def pages(pdf):
         return None
     return int(re.search(r"Pages:\s+(\d+)", subprocess.run(["pdfinfo", pdf], capture_output=True, text=True).stdout).group(1))
 
-def main(profile, order, out):
+def cv_files(p, z, points, path, chosen, lang, docx, folder):
+    """Zapisuje CV i PDF. Nowe układy: krótka treść dostaje większe pismo, o ile nie przybywa przez to stron."""
+    def make(scale):
+        cv_doc(p, z, points, path, chosen, lang, scale).save(docx); pdf = to_pdf(docx, folder)
+        return pdf, pages(pdf)
+    pdf, n = make(1)
+    if n and p.get("wyglad", {}).get("uklad", "podstawowy") != "podstawowy":
+        for scale in (1.14, 1.07, 1):
+            pdf, m = make(scale)
+            if m <= n:
+                break
+    return pdf, n
+
+def proposals(p, z, points, path, chosen, lang, out, base):
+    """CV w każdym układzie. Nie trafia do biblioteki: wybrany układ wpisz do profilu i wtedy generuj właściwe CV."""
+    folder = os.path.join(out, "propozycje-cv"); os.makedirs(folder, exist_ok=True); long = []
+    for name in uklady.UKLADY:
+        look = {k: v for k, v in p.get("wyglad", {}).items() if k not in ("czcionka", "akcent")}
+        docx = os.path.join(folder, f"{base} - {name}.docx")
+        pdf, n = cv_files({**p, "wyglad": {**look, "uklad": name}}, z, points, path, chosen, lang, docx, folder); print(pdf or docx, f"stron: {n}" if n else "")
+        if n and n > 2:
+            long.append(f"{name}: {n} stron, limit 2")
+    if long:
+        sys.exit("Za długie - skróć treść, nie zmniejszaj czcionki: " + "; ".join(long))
+
+def main(profile, order, out, *flags):
     p, z = (json.load(open(f, encoding="utf-8")) for f in (profile, order))
     points, path, chosen, lang = validate(p, z)
     safe = lambda s: re.sub(r"\s+", " ", re.sub(r"[^\w .-]", " ", s)).strip()
     if p.get("zdjecie") and not os.path.isabs(p["zdjecie"]):
         p["zdjecie"] = os.path.join(os.path.dirname(os.path.abspath(profile)), p["zdjecie"])
+    if "--propozycje" in flags:
+        return proposals(p, z, points, path, chosen, lang, out, safe(p["imie_nazwisko"]))
     scope = z.get("zakres")
     if scope == "cv":  # nazwa pliku bez firmy: ten sam plik idzie do wielu firm
         nr = 1 + max([int(e["id"].rsplit("-", 1)[1]) for e in biblioteka.load(out)] or [0])
@@ -189,12 +246,16 @@ def main(profile, order, out):
     os.makedirs(folder, exist_ok=True)
     long, made, parts = [], "", []
     if scope != "list":
-        parts.append((T[lang][5], cv_doc(p, z, points, path, chosen, lang), 2))
+        parts.append((T[lang][5], None, 2))
     if scope != "cv":
         parts.append((T[lang][6], letter_doc(p, z, path, lang), 1))
     for kind, doc, limit in parts:
-        docx = os.path.join(folder, f"{base} - {kind}.docx"); doc.save(docx); pdf = to_pdf(docx, folder)
-        n = pages(pdf); made = made or pdf or docx; print(docx); print(pdf or "", f"stron: {n}" if n else "")
+        docx = os.path.join(folder, f"{base} - {kind}.docx")
+        if doc:
+            doc.save(docx); pdf = to_pdf(docx, folder); n = pages(pdf)
+        else:
+            pdf, n = cv_files(p, z, points, path, chosen, lang, docx, folder)
+        made = made or pdf or docx; print(docx); print(pdf or "", f"stron: {n}" if n else "")
         if n and n > limit:
             long.append(f"{kind}: {n} stron, limit {limit}")
     if long:
@@ -210,4 +271,4 @@ def main(profile, order, out):
         print("biblioteka:", ident)
 
 if __name__ == "__main__":
-    main(*sys.argv[1:4])
+    main(*sys.argv[1:])

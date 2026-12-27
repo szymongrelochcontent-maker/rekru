@@ -1,5 +1,5 @@
 # Technicznie
-Skille: start, oferty, ocena, obserwowane, dokumenty, aplikowanie, tracker, followup, codzienne, feedback, pulpit.
+Skille: start, oferty, ocena, obserwowane, dokumenty, aplikowanie, tracker, followup, codzienne, feedback, pulpit, klient-bez-claude.
 Narzędzia: Gmail, Kalendarz Google, Google Sheets (Notion opcjonalnie jako tracker, ale pulpit czyta tylko Google Sheets), przeglądarka, folder na pliki, Python z `python-docx` i `Pillow`, LibreOffice (PDF).
 
 Przed każdym commitem: `python3 scripts/prywatnosc.py <ścieżka do profil.json>`.
@@ -14,3 +14,6 @@ Każda znaleziona oferta z firmowego systemu rekrutacyjnego dopisuje firmę do k
 
 ## Tempo i zużycie
 Zapisywane są wszystkie znalezione oferty. Jeden przebieg otwiera najwyżej 10, reszta czeka w kolejce. Obsługa: do 5 aplikacji i do 5 nowych CV dziennie, w dni robocze. Zapisane nieobsłużone oferty są sprawdzane, czy nadal są aktualne (do 10 otwarć na przebieg). CV są wielokrotnego użytku: dla oferty powstaje najpierw szablon treści, potem porównanie z gotowymi CV, a nowy plik dopiero, gdy żadne nie pasuje. Limity zmienia się w `zasady` w profil.json.
+
+## Klient bez Claude
+`assets/klient-bez-claude/`: aplikacja Google Apps Script (formularz, foldery, arkusz klienta, panel). Funkcje bez `_` na końcu są dostępne z przeglądarki klienta, dlatego administracyjne sprawdzają właściciela. Test na atrapie usług Google: `node tests/test_panel.js`.

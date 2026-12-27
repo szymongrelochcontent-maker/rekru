@@ -8,4 +8,4 @@
 - zrodla[] (nadawcy alertów), folder (ścieżka), folder_wybor, tracker{typ: sheets|notion, id}
 - narzedzia{poczta, kalendarz, przegladarka}, pliki{cv, szablon, zdjecie: {id, name}} (z onboardingu)
 - wyglad{czcionka, akcent, tlo, belka}, zdjecie, klauzula{pl, en}, styl_pisania
-- zasady{followup_dni, godzina, aplikowanie, fokusy}
+- zasady{followup_dni, godzina, aplikowanie, fokusy, limit_ofert (5 na przebieg), wysylka_dziennie (3), dni_wysylki ([1,2,3,4,5], 1 = poniedziałek), limit_nowych_cv (2 na przebieg)}. W nawiasach wartości domyślne; brak pola = domyślna.

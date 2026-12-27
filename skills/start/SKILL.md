@@ -12,4 +12,5 @@ Przeczytaj `${CLAUDE_PLUGIN_ROOT}/references/zasady.md` i `references/profil.md`
 6. Z szablonu odczytaj czcionkę i kolory do `wyglad`. Układ nietypowy, którego skrypt nie odwzoruje: powiedz to od razu.
 7. `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/profil.py sprawdz profil.json`.
 8. Załóż arkusz z kartami Aplikacje, Dokumenty, Kontakty, Rozmowy (nagłówki z `tracker.py naglowki`). Ma dotychczasowy tracker: zaimportuj go (skill tracker) ZANIM przejrzysz pierwsze oferty.
-9. Sprawdź pocztę, kalendarz, arkusz. Zaproponuj codzienne zadanie (skill codzienne) i utwórz je tylko po zgodzie.
+9. Podaj limity z `references/profil.md` (oferty na przebieg, aplikacje dziennie, nowe CV) i zmień je, jeśli użytkownik chce. Zbuduj po jednym bazowym CV na ścieżkę dopiero przy pierwszej ofercie z tej ścieżki.
+10. Sprawdź pocztę, kalendarz, arkusz. Zaproponuj codzienne zadanie (skill codzienne) i utwórz je tylko po zgodzie.

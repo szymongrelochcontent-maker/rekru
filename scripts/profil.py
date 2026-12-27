@@ -14,7 +14,7 @@ def from_onboarding(o, old=None):
                    "umowa": o.get("contract", ""), "wykluczenia": lines(o.get("no")),
                    "pomin_pracodawcow": lines(o.get("skip")), "stretch": o.get("stretch", "Tak") == "Tak"}
     p["tracker"] = {"typ": "notion" if o.get("tracker") == "Notion" else "sheets", "id": p.get("tracker", {}).get("id", "")}
-    p["zasady"] = {"followup_dni": int(o.get("days") or 7), "godzina": o.get("run", ""),
+    p["zasady"] = {**p.get("zasady", {}), "followup_dni": int(o.get("days") or 7), "godzina": o.get("run", ""),
                    "aplikowanie": o.get("apply", ""), "fokusy": o.get("focus", "")}
     n = p.get("narzedzia", {})
     p["narzedzia"] = {k: o.get(src) or n.get(k, "") for k, src in
@@ -34,6 +34,13 @@ def check(p):
         err.append("punkty muszą mieć unikalne id")
     used = list(p.get("zawsze_eksponuj", [])) + [i for s in p.get("sciezki", []) for i in s.get("punkty_kluczowe", [])]
     err += [f"nieznane id punktu: {i}" for i in sorted(set(used) - set(ids))]
+    for k in ("limit_ofert", "wysylka_dziennie", "limit_nowych_cv"):
+        v = p.get("zasady", {}).get(k, 1)
+        if type(v) is not int or v < 1:
+            err.append(f"zasady.{k}: liczba całkowita od 1")
+    days = p.get("zasady", {}).get("dni_wysylki", [1])
+    if type(days) is not list or not days or not set(map(str, days)) <= set("1234567"):
+        err.append("zasady.dni_wysylki: lista dni 1-7 (1 = poniedziałek)")
     return err
 
 def main(a):

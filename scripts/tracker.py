@@ -8,7 +8,8 @@ STATUSY = ["Do zastanowienia", "CV przygotowane", "CV wysłane", "Odpowiedź", "
            "Oczekuje na decyzję", "Oferta złożona", "Odrzucone", "Rezygnacja"]
 ZAMKNIETE = {"Odrzucone", "Rezygnacja"}
 KOL = ["firma", "stanowisko", "status", "link", "widelki", "tryb", "sciezka", "zrodlo", "data_aplikacji",
-       "ostatnia_zmiana", "kolejny_krok", "termin", "kontakt", "uwagi"]
+       "ostatnia_zmiana", "kolejny_krok", "termin", "kontakt", "uwagi",
+       "priorytet", "wygasa", "cv"]
 # nagłówki z eksportów (np. z Notion) -> kolumny arkusza
 MAPA = {"firma": "firma", "company": "firma", "stanowisko": "stanowisko", "rola": "stanowisko", "status": "status",
         "link do oferty": "link", "link": "link", "widelki placowe": "widelki", "widelki": "widelki",
@@ -16,7 +17,8 @@ MAPA = {"firma": "firma", "company": "firma", "stanowisko": "stanowisko", "rola"
         "zrodlo": "zrodlo", "data aplikacji": "data_aplikacji", "data_aplikacji": "data_aplikacji",
         "data ostatniej zmiany": "ostatnia_zmiana", "ostatnia_zmiana": "ostatnia_zmiana",
         "kolejny krok": "kolejny_krok", "kolejny_krok": "kolejny_krok", "termin kolejnego kroku": "termin",
-        "termin": "termin", "kontakty": "kontakt", "kontakt": "kontakt", "uwagi": "uwagi"}
+        "termin": "termin", "kontakty": "kontakt", "kontakt": "kontakt", "uwagi": "uwagi",
+        "priorytet": "priorytet", "wygasa": "wygasa", "cv": "cv"}
 
 def plain(s):
     s = str(s or "").lower().replace("ł", "l")
@@ -61,7 +63,7 @@ def date(s):
     except (TypeError, ValueError):
         return None
 
-DATY = ("data_aplikacji", "ostatnia_zmiana", "termin")
+DATY = ("data_aplikacji", "ostatnia_zmiana", "termin", "wygasa")
 
 def bad_dates(rows):
     return [{"firma": r.get("firma"), "pole": k, "wartosc": r[k]}
@@ -105,6 +107,10 @@ def compare(o, rows):
             near.append(r)
     return ("do_decyzji", near[0]) if near else ("nowa", None)
 
+def step(r):
+    """Kolejny krok bez oznaczenia, czyj to ruch ("JA: Kolejka" = "Kolejka")."""
+    return re.sub(r"^(JA|FIRMA):\s*", "", r.get("kolejny_krok") or "").strip()
+
 def followups(rows, today, days):
     out = []
     for r in rows:
@@ -127,6 +133,8 @@ def focus(rows, today, n=5):
     for r in rows:
         if r.get("status") in ZAMKNIETE:
             continue
+        if step(r) == "Aplikuj (plan)" and r.get("status") in STATUSY[:2]:
+            continue  # ma własny plan (plan.py wysylka); nie wypycha rozmów z fokusów
         t, rank = date(r.get("termin")), STATUSY.index(r.get("status")) if r.get("status") in STATUSY else 0
         near = t is not None and -14 <= (t - today).days <= 7
         if rank >= 3 or near:

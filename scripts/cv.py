@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""cv.py <profil.json> <zlecenie.json> <folder> - CV i list (DOCX + PDF). Wymaga python-docx; PDF wymaga LibreOffice."""
+"""cv.py <profil.json> <zlecenie.json> <folder> - CV i list (DOCX + PDF). Wymaga python-docx; PDF wymaga LibreOffice.
+Pole zlecenia "zakres": "cv" = CV wielokrotnego użytku do biblioteki (bez firmy), "list" = sam list, brak = CV i list pod jedną ofertę."""
 import json, os, re, shutil, subprocess, sys, tempfile
 from docx import Document
 from docx.enum.table import WD_TABLE_ALIGNMENT
@@ -7,6 +8,7 @@ from docx.enum.text import WD_ALIGN_PARAGRAPH as A
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
 from docx.shared import Pt, RGBColor, Twips
+import biblioteka
 
 T = {"pl": ["PODSUMOWANIE", "KLUCZOWE OSIĄGNIĘCIA", "KOMPETENCJE I NARZĘDZIA", "DOŚWIADCZENIE ZAWODOWE", "Języki", "CV", "List motywacyjny"],
      "en": ["SUMMARY", "KEY ACHIEVEMENTS", "SKILLS & TOOLS", "WORK EXPERIENCE", "Languages", "CV (EN)", "Cover letter (EN)"]}
@@ -20,12 +22,12 @@ def validate(p, z):
     path = next((s for s in p["sciezki"] if s["id"] == z["sciezka"]), None)
     if not path:
         sys.exit("Nieznana ścieżka: " + z["sciezka"])
-    chosen = list(dict.fromkeys(z["punkty"] + p.get("zawsze_eksponuj", [])))
+    chosen = list(dict.fromkeys(z.get("punkty", []) + p.get("zawsze_eksponuj", [])))
     unknown = [i for i in chosen if i not in points]
     if unknown:
         sys.exit("Nieznane id punktów (nie wolno dopisywać faktów): " + ", ".join(unknown))
     lang = z.get("jezyk", "pl")
-    if lang == "en":
+    if lang == "en" and z.get("zakres") != "list":
         missing = [i for i in chosen if i not in z.get("punkty_en", {})]
         if missing:
             sys.exit("Brak tłumaczenia punktów: " + ", ".join(missing))
@@ -39,7 +41,7 @@ def validate(p, z):
         path = {**path, "kompetencje": z.get("kompetencje_en", [])}
         points = {**points, **{i: {**points[i], **z["punkty_en"][i]} for i in chosen}}
     known = numbers(json.dumps([p["fakty"], p["sciezki"], p.get("jezyki", [])], ensure_ascii=False)) | set(map(str, z.get("liczby_z_ogloszenia", [])))
-    new = numbers(" ".join(z["list"] + [z.get("podsumowanie", "")])) - known
+    new = numbers(" ".join(z.get("list", []) + [z.get("podsumowanie", "")])) - known
     if new:
         sys.exit("Liczby spoza profilu i ogłoszenia: " + ", ".join(sorted(new)))
     return points, path, chosen, lang
@@ -157,16 +159,33 @@ def main(profile, order, out):
     safe = lambda s: re.sub(r"\s+", " ", re.sub(r"[^\w .-]", " ", s)).strip()
     if p.get("zdjecie") and not os.path.isabs(p["zdjecie"]):
         p["zdjecie"] = os.path.join(os.path.dirname(os.path.abspath(profile)), p["zdjecie"])
-    folder = os.path.join(out, f"{safe(z['stanowisko'])}-{safe(z['firma'])}"); os.makedirs(folder, exist_ok=True)
-    base = " - ".join(safe(x) for x in (p["imie_nazwisko"], z["stanowisko"], z["firma"], z["data"]))
-    long = []
-    for kind, doc, limit in ((T[lang][5], cv_doc(p, z, points, path, chosen, lang), 2), (T[lang][6], letter_doc(p, z, path, lang), 1)):
+    scope = z.get("zakres")
+    if scope == "cv":  # nazwa pliku bez firmy: ten sam plik idzie do wielu firm
+        nr = 1 + max([int(e["id"].rsplit("-", 1)[1]) for e in biblioteka.load(out)] or [0])
+        ident = f"{safe(z['sciezka'])}-{lang}-{nr}"
+        folder, base = os.path.join(out, ident), safe(p["imie_nazwisko"])
+    else:
+        folder = os.path.join(out, f"{safe(z['stanowisko'])}-{safe(z['firma'])}")
+        base = " - ".join(safe(x) for x in (p["imie_nazwisko"], z["stanowisko"], z["firma"], z["data"]))
+    os.makedirs(folder, exist_ok=True)
+    long, made, parts = [], "", []
+    if scope != "list":
+        parts.append((T[lang][5], cv_doc(p, z, points, path, chosen, lang), 2))
+    if scope != "cv":
+        parts.append((T[lang][6], letter_doc(p, z, path, lang), 1))
+    for kind, doc, limit in parts:
         docx = os.path.join(folder, f"{base} - {kind}.docx"); doc.save(docx); pdf = to_pdf(docx, folder)
-        n = pages(pdf); print(docx); print(pdf or "", f"stron: {n}" if n else "")
+        n = pages(pdf); made = made or pdf or docx; print(docx); print(pdf or "", f"stron: {n}" if n else "")
         if n and n > limit:
             long.append(f"{kind}: {n} stron, limit {limit}")
     if long:
         sys.exit("Za długie - skróć treść, nie zmniejszaj czcionki: " + "; ".join(long))
+    if scope == "cv":  # do biblioteki trafia tylko CV, które przeszło kontrolę
+        raw = json.load(open(profile, encoding="utf-8"))
+        biblioteka.register(out, {"id": ident, "sciezka": z["sciezka"], "jezyk": lang, "punkty": chosen, "data": z.get("data", ""),
+                                  "plik": os.path.relpath(made, out),
+                                  "odcisk": biblioteka.fingerprint(raw, z["sciezka"], os.path.dirname(os.path.abspath(profile)))})
+        print("biblioteka:", ident)
 
 if __name__ == "__main__":
     main(*sys.argv[1:4])

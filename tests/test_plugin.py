@@ -72,5 +72,52 @@ for name, bad in (("nowe id faktu", dict(order, punkty=["zzz"])), ("zmyślona li
                   ("EN bez tłumaczenia", dict(order, jezyk="en"))):
     check("odrzuca: " + name, run("cv.py", prof, tmp("bad.json", bad), folder, ok=False).returncode != 0)
 check("brak danych testowego kandydata poza tests/", all(h.startswith("tests") or h == "assets/onboarding.html" for h in [l.split(":")[0] for l in run("prywatnosc.py", prof, R, ok=False).stdout.splitlines()]))
+
+# limity, plan wysyłki, biblioteka CV
+import plan as P
+jd = lambda r: json.loads(r.stdout)
+flood = [{"firma": f"Firma{i}", "stanowisko": "CSM", "priorytet": 1 + i % 3, "wynik": "nowa"} for i in range(60)]
+flood[0].update(wygasa="2026-12-30"); flood[1].update(wygasa="2026-12-01"); flood[2].update(wynik="duplikat"); flood[3].update(priorytet=0)
+r = jd(run("plan.py", "przebieg", tr, tmp("flood.json", flood), prof, "--dzis", "2026-12-28"))
+check("60 ofert na start: 5 do czytania, reszta w kolejce", len(r["do_przeczytania"]) == 5 and len(r["kolejka"]) == 52 and len(r["wygasle"]) == len(r["slabe"]) == 1)
+check("wygasająca przed lepiej ocenioną", r["do_przeczytania"][0]["firma"] == "Firma0" and all(o["priorytet"] == 3 for o in r["do_przeczytania"][1:]))
+def sheet(name, rows):
+    path = os.path.join(TMP, name); T.write(path, rows); return path
+qs = sheet("q.csv", [{**o, "status": "Do zastanowienia", "kolejny_krok": "JA: Kolejka"} for o in r["kolejka"]])
+r2 = jd(run("plan.py", "przebieg", qs, tmp("none.json", []), prof, "--dzis", "2026-12-29"))
+check("kolejka wraca następnego dnia bez nowych ofert", len(r2["do_przeczytania"]) == 5 and len(r2["kolejka"]) == 47)
+todo = [{"firma": f"P{i}", "stanowisko": "CSM", "status": "CV przygotowane", "kolejny_krok": "JA: Aplikuj (plan)", "priorytet": "2", "termin": "2026-12-20"} for i in range(8)]
+todo[7]["wygasa"] = "2027-01-02"
+w = jd(run("plan.py", "wysylka", sheet("w.csv", todo), prof, "--dzis", "2026-12-31"))
+check("wysyłka po 3 dziennie, bez weekendu, zaległe bez kumulacji", {k: len(v) for k, v in w["dni"].items()} == {"2026-12-31": 3, "2027-01-01": 3, "2027-01-04": 2})
+check("wygasająca idzie pierwsza", w["dni"]["2026-12-31"][0]["firma"] == "P7" and not w["zagrozone"])
+sent = {"firma": "S", "stanowisko": "x", "status": "CV wysłane", "data_aplikacji": "2026-12-31"}
+w = jd(run("plan.py", "wysylka", sheet("w2.csv", todo + [sent] * 3), prof, "--dzis", "2026-12-31"))
+check("wysłane dziś zużywają limit", "2026-12-31" not in w["dni"])
+w = P.schedule([dict(t, wygasa="2027-01-02") for t in todo], P.rules({}), dt.date(2026, 12, 31))
+check("niemieszcząca się przed końcem jest zgłoszona", len(w["zagrozone"]) == 2)
+full15 = sheet("w3.csv", [dict(todo[0], firma=f"W{i}") for i in range(15)])
+r = jd(run("plan.py", "przebieg", full15, tmp("flood.json", flood), prof, "--dzis", "2026-12-28"))
+check("przy tygodniu zaległej wysyłki nie dokłada ofert", r["do_przeczytania"] == [] and r["powod"])
+talk = {"firma": "Rozmowa", "stanowisko": "x", "status": "In Progress", "termin": "2027-01-04"}
+check("plan wysyłki nie wypycha rozmowy z fokusów", [x["firma"] for x in T.focus(todo + [talk], dt.date(2026, 12, 31))] == ["Rozmowa"])
+
+lib = os.path.join(TMP, "CV"); os.makedirs(lib); myprof = os.path.join(TMP, "prof.json"); shutil.copy(prof, myprof); shutil.copy(os.path.join(D, "foto.png"), TMP)
+ten = tmp("ten.json", [{"firma": f"F{i}", "stanowisko": "CSM", "sciezka": "csm", "jezyk": "pl", "konieczne": ["a2"] if i % 2 else ["a3"]} for i in range(10)])
+m = jd(run("biblioteka.py", "dobierz", myprof, lib, ten))
+check("10 podobnych ofert = jedno nowe CV", len(m["nowe_cv"]) == 1 and len(m["nowe_cv"][0]["oferty"]) == 10 and not m["gotowe"])
+g = m["nowe_cv"][0]; r = run("cv.py", myprof, tmp("lib.json", {"zakres": "cv", "sciezka": g["sciezka"], "jezyk": g["jezyk"], "punkty": g["punkty"], "data": "2026-12-28"}), lib)
+check("CV z biblioteki bez nazwy firmy", os.path.exists(os.path.join(lib, "csm-pl-1", "Jan Testowy - CV.pdf")) and len(os.listdir(os.path.join(lib, "csm-pl-1"))) == 2)
+m = jd(run("biblioteka.py", "dobierz", myprof, lib, ten))
+check("następnym razem 10 gotowych, 0 nowych", len(m["gotowe"]) == 10 and not m["nowe_cv"])
+one = lambda **k: jd(run("biblioteka.py", "dobierz", myprof, lib, tmp("one.json", [{"firma": "X", "sciezka": "csm", "konieczne": [], **k}])))
+check("brakujący punkt lub inny język wymaga nowego", one(konieczne=["b1"])["nowe_cv"] and one(jezyk="en")["nowe_cv"])
+check("nieznany punkt odrzucony", run("biblioteka.py", "dobierz", myprof, lib, tmp("bad.json", [{"firma": "X", "sciezka": "csm", "konieczne": ["zzz"]}]), ok=False).returncode != 0)
+run("cv.py", myprof, tmp("l.json", {k: v for k, v in dict(order, zakres="list", firma="Omega").items() if k != "punkty"}), folder)
+check("sam list bez kolejnego CV", len(os.listdir(os.path.join(folder, "Customer Success Manager-Omega"))) == 2)
+changed = json.load(open(myprof, encoding="utf-8")); changed["telefon"] = "+48 111 111 111"; json.dump(changed, open(myprof, "w", encoding="utf-8"))
+check("zmiana profilu unieważnia gotowe CV", not one()["gotowe"])
+lim = dict(changed, zasady={"limit_ofert": 2, "wysylka_dziennie": 0})
+check("własny limit działa, zły jest zgłaszany", P.rules(lim)["limit_ofert"] == 2 and run("profil.py", "sprawdz", tmp("lim.json", lim), ok=False).returncode == 1)
 shutil.copytree(folder, "/tmp/test-cv", dirs_exist_ok=True)
 print("\nWYNIK:", "wszystko przeszło" if not fails else fails); sys.exit(bool(fails))

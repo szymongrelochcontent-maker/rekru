@@ -26,6 +26,11 @@ def validate(p, z):
     unknown = [i for i in chosen if i not in points]
     if unknown:
         sys.exit("Nieznane id punktów (nie wolno dopisywać faktów): " + ", ".join(unknown))
+    if z.get("kompetencje"):
+        extra = set(z["kompetencje"]) - set(path.get("kompetencje", []))
+        if extra:
+            sys.exit("Kompetencje spoza profilu: " + ", ".join(sorted(extra)))
+        path = {**path, "kompetencje": z["kompetencje"]}
     lang = z.get("jezyk", "pl")
     if lang == "en" and z.get("zakres") != "list":
         missing = [i for i in chosen if i not in z.get("punkty_en", {})]
@@ -182,7 +187,10 @@ def main(profile, order, out):
         sys.exit("Za długie - skróć treść, nie zmniejszaj czcionki: " + "; ".join(long))
     if scope == "cv":  # do biblioteki trafia tylko CV, które przeszło kontrolę
         raw = json.load(open(profile, encoding="utf-8"))
-        biblioteka.register(out, {"id": ident, "sciezka": z["sciezka"], "jezyk": lang, "punkty": chosen, "data": z.get("data", ""),
+        biblioteka.register(out, {"id": ident, "sciezka": z["sciezka"], "jezyk": lang, "punkty": chosen,
+                                  "naglowek": z.get("naglowek") or path.get("naglowek") or path["nazwa"],
+                                  "podsumowanie": z.get("podsumowanie") or path["podsumowanie"],
+                                  "kompetencje": z.get("kompetencje") or next(s for s in raw["sciezki"] if s["id"] == z["sciezka"]).get("kompetencje", []), "data": z.get("data", ""),
                                   "plik": os.path.relpath(made, out),
                                   "odcisk": biblioteka.fingerprint(raw, z["sciezka"], os.path.dirname(os.path.abspath(profile)))})
         print("biblioteka:", ident)

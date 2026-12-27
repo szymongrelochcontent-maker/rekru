@@ -11,6 +11,6 @@ description: This skill should be used when the user asks to "oceń ofertę", "c
 - Luka tak zasadnicza, że CV musiałoby wprowadzać w błąd: nie przygotowuj CV i powiedz dlaczego.
 **Negocjator.** Ścieżka pozycjonowania, trzy atuty z faktów, przegląd KAŻDEJ pozycji z `atuty_i_ryzyka` (firma korporacyjna/regulowana: łagodź; SaaS/startup/kreatywna: eksponuj), ryzyka umowy, punkt wyjścia do rozmowy o stawce.
 
-**Dobór CV.** Wskaż `sciezka`, `jezyk` i `konieczne`: id punktów, bez których CV nie pokaże spełnienia wymagań koniecznych. Tylko te naprawdę potrzebne; "mile widziane" idzie do listu, nie do nowego CV.
+**Pod szablon CV.** Szablon powstaje w skillu dokumenty. Tutaj wskaż `sciezka`, `jezyk` i `konieczne`: id punktów, bez których CV nie pokaże spełnienia wymagań koniecznych. Tylko te naprawdę potrzebne; "mile widziane" trafia do pozostałych punktów szablonu.
 
 Wynik zapisz w uwagach wiersza i pokaż krótko użytkownikowi.

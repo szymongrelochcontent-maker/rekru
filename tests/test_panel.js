@@ -2,7 +2,7 @@
 const M=require('./atrapa_google.js'),c=M.ctx,A=require('assert');const err=(f,r)=>{try{f()}catch(e){A.match(e.message,r);return}A.fail('brak błędu '+r)};
 c.uruchom();const ile=Object.keys(M.files).length;c.uruchom();A.equal(Object.keys(M.files).length,ile);A.equal(M.trig.length,1);
 const tyt=M.items.map(i=>i.t);A.equal(new Set(tyt).size,tyt.length,'powtórzone pytania');
-c.doGet({parameter:{}});A.match(M.props.adres,/exec$/);c.klientProbny();
+c.doGet({parameter:{}});A.match(M.props.adres,/exec$/);c.klientProbny();c.klientProbny();
 const L=()=>M.books[M.props.lista].getSheetByName('Klienci').r;const k=L()[1][8],l=L()[1][3];A.equal(l,M.props.adres+'?k='+k);const B=M.books[L()[1][4].match(/F\d{30}/)[0]];
 M.kto('');for(const f of['uruchom','adresy','klientProbny','wlaczPowiadomienia','wylaczPowiadomienia','powiadomKlientow','poFormularzu'])err(()=>c[f]({}),/Brak dost/);
 err(()=>c.panelDane('zle'),/nieprawid/);err(()=>c.panelDane('a'.repeat(64)),/nieaktywny/);

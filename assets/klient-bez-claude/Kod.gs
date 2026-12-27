@@ -262,7 +262,10 @@ function powiadomKlientow(e) {
 /* ---------- Klient próbny (zmyślone dane) ---------- */
 function klientProbny() {
   tylkoJa_();
-  const k = zalozKlienta_('Test Testowa', ''), s = k.ss.getSheetByName('Aplikacje'), cv = k.dla.createFile(Utilities.newBlob('Przykładowe CV. To tylko test.', 'text/plain', 'CV test.txt').getAs('application/pdf').setName('CV - Test Testowa.pdf'));
+  const jest = klienci_().find(x => x.imie_nazwisko === 'Test Testowa');
+  const k = jest ? { ss: SpreadsheetApp.openByUrl(jest.arkusz), link: jest.link_do_panelu, dla: DriveApp.getFolderById(idPliku_(jest.folder_dla_klienta)) } : zalozKlienta_('Test Testowa', '');
+  if (jest) ['Aplikacje', 'Pytania', 'Zgody', 'Zgloszenia'].forEach(n => { const a = k.ss.getSheetByName(n); a.getRange(2, 1, a.getMaxRows() - 1, a.getMaxColumns()).clearContent(); });
+  const s = k.ss.getSheetByName('Aplikacje'), cv = k.dla.createFile(Utilities.newBlob('<h1>Test Testowa</h1><p>Przykładowe CV. To tylko test.</p>', 'text/html', 'cv.html').getAs('application/pdf').setName('CV - Test Testowa.pdf'));
   const dodaj = o => s.appendRow(KOL.map(n => o[n] || ''));
   dodaj({ id: 'T-1', firma: 'Przykładowa Firma A', stanowisko: 'Specjalistka ds. obsługi klienta', status: 'Do zastanowienia', widelki: '7000-9000 zł brutto', tryb: 'Zdalnie', krok_klienta: 'Wybór', opis_dla_klienta: 'Pasuje do Twojego doświadczenia. Minus: dyżur w co czwartą sobotę.', link: 'https://example.com/oferta-a', wygasa: "'2027-01-10" });
   dodaj({ id: 'T-2', firma: 'Przykładowa Firma B', stanowisko: 'Koordynatorka biura', status: 'CV przygotowane', tryb: 'Hybrydowo', krok_klienta: 'Zatwierdzenie', cv_plik: cv.getUrl(), link: 'https://example.com/oferta-b' });

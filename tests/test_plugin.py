@@ -37,6 +37,29 @@ check("profil testowy poprawny", run("profil.py", "sprawdz", os.path.join(D, "pr
 
 order = {"firma": "Alfa", "stanowisko": "Customer Success Manager", "data": "2026-12-23", "jezyk": "pl", "sciezka": "csm", "punkty": ["a2", "a3", "b1"],
          "list": ["Dzień dobry,", "aplikuję na stanowisko Customer Success Manager. Prowadzę portfel 45 klientów biznesowych i skróciłem wdrożenie z 21 do 14 dni.", "Chętnie opowiem więcej w rozmowie.", "Pozdrawiam\nJan Testowy"]}
+sys.path.insert(0, os.path.join(R, "scripts")); import tracker as T, datetime as dt
+dni = ["2026-08-18", "18.08.2026", "18/08/2026", "08/18/2026", "August 18, 2026", "18 August 2026", "18 sierpnia 2026",
+       "18 września 2026", "August 18, 2026 2:30 PM"]
+got = [str(T.date(x)) for x in dni]
+check("daty w formatach z eksportów", got == ["2026-08-18"] * 7 + ["2026-09-18", "2026-08-18"])
+check("dwuznaczna i błędna data nie są zgadywane", T.date("03/04/2026") is None and T.date("31.02.2026") is None and T.date("jutro") is None)
+csvp = os.path.join(TMP, "d.csv"); open(csvp, "w", encoding="utf-8").write(
+    "firma,stanowisko,status,data_aplikacji,kontakt,termin\nA,CSM,CV wysłane,\"August 1, 2026\",x@a.pl,\nB,CSM,CV wysłane,01.08.2026,x@b.pl,kiedyś\n")
+r = run("tracker.py", "followupy", csvp, "--dzis", "2026-08-20")
+check("followup przy dacie opisowej, ostrzeżenie o nieczytelnej", [x["firma"] for x in json.loads(r.stdout)] == ["A"] and "kiedyś" in r.stderr)
+base = [{"firma": "Acme", "stanowisko": "CSM", "link": "https://jobs.example.com/apply?id=1"}]
+kind = lambda firma, rola, link: T.compare({"firma": firma, "stanowisko": rola, "link": link}, base)[0]
+check("inny numer oferty w linku to nie duplikat", kind("Inna", "Analityk", "https://jobs.example.com/apply?id=2") == "nowa")
+check("parametry śledzące ignorowane", kind("Acme", "CSM", "https://www.jobs.example.com/apply/?utm_source=x&id=1") == "duplikat")
+check("ten sam link, inna rola: do decyzji", kind("Acme", "Analityk", base[0]["link"]) == "do_decyzji")
+check("linki LinkedIn z alertu i z przeglądarki", T.url("https://www.linkedin.com/comm/jobs/view/123/?trackingId=a") == T.url("https://linkedin.com/jobs/search/?currentJobId=123"))
+full = dict(onb, mail="Gmail", cal="Bez kalendarza", browser="Wypełniam sam", folder="Utwórz folder",
+            files={"cv": {"id": "1", "name": "cv.pdf"}, "tpl": {"id": "2", "name": "s.pdf"}})
+out2 = os.path.join(TMP, "p2.json"); run("profil.py", "z-onboardingu", tmp("full.json", full), out2); q = json.load(open(out2))
+check("onboarding zachowuje narzędzia, folder i pliki", q["narzedzia"] == {"poczta": "Gmail", "kalendarz": "Bez kalendarza", "przegladarka": "Wypełniam sam"} and q["folder_wybor"] == "Utwórz folder" and q["pliki"]["szablon"]["id"] == "2")
+run("profil.py", "z-onboardingu", tmp("onb.json", onb), out2); q = json.load(open(out2))
+check("ponowny zapis bez tych pól ich nie kasuje", q["narzedzia"]["kalendarz"] == "Bez kalendarza" and q["pliki"]["cv"]["id"] == "1")
+
 prof = os.path.join(D, "profil.json"); folder = os.path.join(TMP, "pliki")
 r = run("cv.py", prof, tmp("z.json", order), folder); print(r.stdout)
 files = sorted(os.listdir(os.path.join(folder, "Customer Success Manager-Alfa")))

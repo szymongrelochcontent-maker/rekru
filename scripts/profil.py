@@ -16,6 +16,12 @@ def from_onboarding(o, old=None):
     p["tracker"] = {"typ": "notion" if o.get("tracker") == "Notion" else "sheets", "id": p.get("tracker", {}).get("id", "")}
     p["zasady"] = {"followup_dni": int(o.get("days") or 7), "godzina": o.get("run", ""),
                    "aplikowanie": o.get("apply", ""), "fokusy": o.get("focus", "")}
+    n = p.get("narzedzia", {})
+    p["narzedzia"] = {k: o.get(src) or n.get(k, "") for k, src in
+                      (("poczta", "mail"), ("kalendarz", "cal"), ("przegladarka", "browser"))}
+    p["folder_wybor"] = o.get("folder") or p.get("folder_wybor", "")
+    p["pliki"] = {**p.get("pliki", {}), **{{"cv": "cv", "tpl": "szablon", "photo": "zdjecie"}.get(k, k): v
+                  for k, v in (o.get("files") or {}).items()}}
     for k, v in (("fakty", []), ("sciezki", []), ("zawsze_eksponuj", []), ("atuty_i_ryzyka", []),
                  ("wyglad", {}), ("klauzula", {})):
         p.setdefault(k, v)

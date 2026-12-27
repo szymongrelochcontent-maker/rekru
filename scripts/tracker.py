@@ -2,6 +2,7 @@
 """tracker.py naglowki | import <stary.csv> <nowy.csv> | duplikaty <tracker.csv> <oferty.json>
    | followupy <tracker.csv> [--dzis D] [--dni N] | fokusy <tracker.csv> [--dzis D]"""
 import argparse, csv, datetime as dt, json, re, sys, unicodedata
+from urllib.parse import parse_qsl, urlencode, urlsplit
 
 STATUSY = ["Do zastanowienia", "CV przygotowane", "CV wysłane", "Odpowiedź", "In Progress",
            "Oczekuje na decyzję", "Oferta złożona", "Odrzucone", "Rezygnacja"]
@@ -30,9 +31,60 @@ def role(s):
     s = re.sub(r"\((?:[mfdkxn/ ]+|gn|en|pl)\)|\b[mfk]/[mfkd](/[xnd])?\b", " ", plain(s))
     return set(re.findall(r"[a-z0-9]+", s)) - {"ds", "the", "of", "and", "i"}
 
+MIESIACE = {n: i for names in (
+    "january february march april may june july august september october november december",
+    "jan feb mar apr may jun jul aug sep oct nov dec",
+    "stycznia lutego marca kwietnia maja czerwca lipca sierpnia wrzesnia pazdziernika listopada grudnia",
+    "sty lut mar kwi maj cze lip sie wrz paz lis gru") for i, n in enumerate(names.split(), 1)}
+MIESIACE["sept"] = 9
+
 def date(s):
-    m = re.match(r"\s*(\d{4}-\d\d-\d\d)", str(s or ""))
-    return dt.date.fromisoformat(m.group(1)) if m else None
+    """Data z arkusza lub eksportu. None, gdy pusta, nieczytelna albo dwuznaczna (03/04/2026)."""
+    t = plain(s)
+    y = m = d = None
+    if x := re.match(r"(\d{4})-(\d\d?)-(\d\d?)", t):
+        y, m, d = map(int, x.groups())
+    elif x := re.match(r"(\d\d?)\.(\d\d?)\.(\d{4})", t):
+        d, m, y = map(int, x.groups())
+    elif x := re.match(r"(\d\d?)/(\d\d?)/(\d{4})", t):
+        a, b, y = map(int, x.groups())
+        if a > 12 or a == b:
+            d, m = a, b
+        elif b > 12:
+            m, d = a, b
+    elif x := re.match(r"(\d\d?) ([a-z]+)\.?,? (\d{4})", t):
+        d, m, y = int(x[1]), MIESIACE.get(x[2]), int(x[3])
+    elif x := re.match(r"([a-z]+)\.? (\d\d?),? (\d{4})", t):
+        m, d, y = MIESIACE.get(x[1]), int(x[2]), int(x[3])
+    try:
+        return dt.date(y, m, d)
+    except (TypeError, ValueError):
+        return None
+
+DATY = ("data_aplikacji", "ostatnia_zmiana", "termin")
+
+def bad_dates(rows):
+    return [{"firma": r.get("firma"), "pole": k, "wartosc": r[k]}
+            for r in rows for k in DATY if r.get(k) and not date(r[k])]
+
+SLEDZACE = {"refid", "trackingid", "trk", "trkemail", "lipi", "midtoken", "midsig", "eid", "otptoken",
+            "gclid", "fbclid", "gh_src"}
+
+def url(s):
+    """Link bez parametrów śledzących; parametry wskazujące ofertę zostają."""
+    s = str(s or "").strip()
+    if not s:
+        return ""
+    u = urlsplit(s if "//" in s else "//" + s)
+    host = u.netloc.lower().removeprefix("www.")
+    q = [(k, v) for k, v in parse_qsl(u.query, keep_blank_values=True)
+         if not k.lower().startswith("utm_") and k.lower() not in SLEDZACE]
+    if host.endswith("linkedin.com"):
+        job = re.search(r"/jobs/view/(?:[^/]*?-)?(\d+)", u.path)
+        job = job[1] if job else dict(q).get("currentJobId")
+        if job:
+            return "linkedin:" + job
+    return host + u.path.rstrip("/") + ("?" + urlencode(sorted(q)) if q else "")
 
 def read(path):
     with open(path, encoding="utf-8-sig", newline="") as f:
@@ -40,15 +92,16 @@ def read(path):
     return [{MAPA[plain(k)]: (v or "").strip() for k, v in r.items() if plain(k) in MAPA} for r in rows]
 
 def compare(o, rows):
-    """duplikat = ta sama firma i rola; do_decyzji = ta sama firma, inna rola lub ten sam link."""
+    """duplikat = ta sama firma i rola albo ten sam link; do_decyzji = ta sama firma z inną rolą
+    albo ten sam link z inną rolą (np. ogólna strona kariery)."""
     near = []
     for r in rows:
-        if o.get("link") and o["link"].split("?")[0] == r.get("link", "").split("?")[0]:
+        a, b = role(o.get("stanowisko")), role(r.get("stanowisko"))
+        same_link = bool(url(o.get("link"))) and url(o.get("link")) == url(r.get("link"))
+        same_firm = bool(firm(o.get("firma"))) and firm(o.get("firma")) == firm(r.get("firma"))
+        if (same_link and (a == b or not a or not b)) or (same_firm and a == b):
             return "duplikat", r
-        if firm(o.get("firma")) and firm(o.get("firma")) == firm(r.get("firma")):
-            a, b = role(o.get("stanowisko")), role(r.get("stanowisko"))
-            if a == b:
-                return "duplikat", r
+        if same_link or same_firm:
             near.append(r)
     return ("do_decyzji", near[0]) if near else ("nowa", None)
 
@@ -61,6 +114,8 @@ def followups(rows, today, days):
             continue
         if not r.get("kontakt"):
             continue  # bez człowieka po drugiej stronie nie ma adresata
+        if r.get("termin") and not date(r["termin"]):
+            continue  # nie wiadomo, czy termin już minął; zgłaszane w ostrzeżeniu
         if (date(r.get("termin")) or today) > today:
             continue  # umówiony termin w przyszłości to nie cisza
         if (today - last).days >= days:
@@ -94,6 +149,9 @@ def main():
     elif a.cmd == "import":
         rows, kept, rep, bad = read(a.files[0]), [], [], []
         for r in rows:
+            for k in DATY:
+                if date(r.get(k)):
+                    r[k] = date(r[k]).isoformat()  # nieczytelne zostają bez zmian
             if r.get("status") not in STATUSY:
                 bad.append({"firma": r.get("firma"), "status": r.get("status")})
                 r["uwagi"] = (r.get("uwagi", "") + f" [stary status: {r.get('status')}]").strip(); r["status"] = STATUSY[0]
@@ -101,17 +159,19 @@ def main():
                 rep.append({"firma": r.get("firma"), "stanowisko": r.get("stanowisko")})
             kept.append(r)  # nic nie usuwamy; powtórki rozstrzyga użytkownik
         write(a.files[1], kept)
-        out({"wczytane": len(rows), "zapisane": len(kept), "mozliwe_powtorki": rep, "nieznane_statusy": bad})
+        out({"wczytane": len(rows), "zapisane": len(kept), "mozliwe_powtorki": rep, "nieznane_statusy": bad,
+             "nieczytelne_daty": bad_dates(kept)})
     elif a.cmd == "duplikaty":
         rows, seen, res = read(a.files[0]), [], []
         for o in json.load(open(a.files[1], encoding="utf-8")):
             kind, match = compare(o, rows + seen); seen.append(o)
             res.append({**o, "wynik": kind, "pasuje_do": match and {k: match.get(k) for k in ("firma", "stanowisko", "status")}})
         out(res)
-    elif a.cmd == "followupy":
-        out(followups(read(a.files[0]), today, a.dni))
-    elif a.cmd == "fokusy":
-        out(focus(read(a.files[0]), today))
+    elif a.cmd in ("followupy", "fokusy"):
+        rows = read(a.files[0])
+        for x in bad_dates(rows):
+            print(f"UWAGA nieczytelna data: {x['firma']}, {x['pole']} = {x['wartosc']}", file=sys.stderr)
+        out(followups(rows, today, a.dni) if a.cmd == "followupy" else focus(rows, today))
     else:
         sys.exit(__doc__)
 

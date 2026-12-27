@@ -5,7 +5,7 @@ description: This skill should be used when the user asks "co z moimi aplikacjam
 # Tracker
 Statusy: `references/statusy.md`. Źródło prawdy: arkusz (lub Notion, jeśli użytkownik wybrał).
 ## Import
-Wyeksportuj dotychczasową bazę do CSV w folderze użytkownika, uruchom `tracker.py import stary.csv tracker.csv`, pokaż liczby i listę powtórek, zapisz po zgodzie. Źródła nie zmieniaj.
+Wyeksportuj dotychczasową bazę do CSV w folderze użytkownika, uruchom `tracker.py import stary.csv tracker.csv`, pokaż liczby, listę powtórek i nieczytelne daty (dwuznaczne, np. 03/04/2026, rozstrzyga użytkownik), zapisz po zgodzie. Źródła nie zmieniaj.
 ## Aktualizacja
 1. Przeszukaj pocztę szeroko (potwierdzenia, zaproszenia, odmowy, PL i EN) i przeczytaj pełne wątki. Sprawdź też wysłane: użytkownik aplikuje i odpisuje sam.
 2. Aplikacja spoza trackera: dodaj ją i zaznacz.

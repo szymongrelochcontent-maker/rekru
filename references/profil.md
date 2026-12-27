@@ -5,6 +5,7 @@
 - fakty[]: {id, firma, stanowisko, okres, punkty[]: {id, etykieta, tekst}}
 - zawsze_eksponuj[]: id punktów, które mają być w każdym CV
 - atuty_i_ryzyka[]: {cecha, gdzie_eksponowac, gdzie_lagodzic}
-- zrodla[] (nadawcy alertów), folder, tracker{typ: sheets|notion, id}
+- zrodla[] (nadawcy alertów), folder (ścieżka), folder_wybor, tracker{typ: sheets|notion, id}
+- narzedzia{poczta, kalendarz, przegladarka}, pliki{cv, szablon, zdjecie: {id, name}} (z onboardingu)
 - wyglad{czcionka, akcent, tlo, belka}, zdjecie, klauzula{pl, en}, styl_pisania
 - zasady{followup_dni, godzina, aplikowanie, fokusy}

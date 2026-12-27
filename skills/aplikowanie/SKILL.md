@@ -10,3 +10,5 @@ description: This skill should be used when the user says "aplikuj", "wyślij ap
 5. Pokaż, co i dokąd poleci. Wyślij dopiero po wyraźnej zgodzie na tę aplikację. Ustawienie "tylko przygotowuję" kończy się przed wysłaniem.
 6. LinkedIn Easy Apply klika użytkownik.
 7. "CV wysłane" i data aplikacji dopiero po potwierdzeniu.
+
+Narzędzie do formularzy bierz z `narzedzia.przegladarka` w profil.json; przy "Wypełniam sam" przygotuj tylko materiały i odpowiedzi.

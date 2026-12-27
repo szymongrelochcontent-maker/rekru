@@ -5,7 +5,7 @@ description: This skill should be used when the user says "skonfiguruj asystenta
 # Konfiguracja
 Przeczytaj `${CLAUDE_PLUGIN_ROOT}/references/zasady.md` i `references/profil.md`.
 1. Opublikuj `${CLAUDE_PLUGIN_ROOT}/assets/onboarding.html` jako prywatny artefakt użytkownika (uprawnienia: db, assets, mcp) i otwórz go. Jeśli już istnieje, użyj istniejącego.
-2. Po "onboarding gotowy": odczytaj z bazy artefaktu dokument `config/profile`, zapisz go jako JSON w folderze użytkownika i uruchom `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/profil.py z-onboardingu onboarding.json profil.json`. Pliki (CV, szablon, zdjęcie) pobierz z assetów artefaktu do tego folderu. Bez artefaktów: zbierz te same pola w rozmowie.
+2. Po "onboarding gotowy": odczytaj z bazy artefaktu dokument `config/profile`, zapisz go jako JSON w folderze użytkownika i uruchom `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/profil.py z-onboardingu onboarding.json profil.json`. Pliki z `pliki` w profil.json (CV, szablon, zdjęcie) pobierz po id z assetów artefaktu do tego folderu. Bez artefaktów: zbierz te same pola w rozmowie.
 3. Folder wskazuje użytkownik w aplikacji (+, "Add folder"). Nie każ wpisywać ścieżki.
 4. Z CV uzupełnij `fakty` (każde osiągnięcie jako osobny punkt z id i krótką etykietą). Liczby przepisuj dokładnie.
 5. Zaproponuj 1-3 ścieżki pozycjonowania z ich nagłówkiem i podsumowaniem oraz listę atutów i ryzyk widocznych w CV. Zapisz po akceptacji.

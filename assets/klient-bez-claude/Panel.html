@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="pl"><head><base target="_top"><meta charset="utf-8">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;600&family=Newsreader:wght@500&display=swap');
+*{box-sizing:border-box}body{margin:0;background:#fff;color:#3a1b2b;font:17px/1.55 "Hanken Grotesk",system-ui,sans-serif}
+header{background:#f2b441;padding:28px 20px 24px}.in,main{max-width:720px;margin:0 auto}h1{font:500 32px/1.15 Newsreader,Georgia,serif;margin:0 0 6px}header p{margin:0}
+main{padding:8px 20px 72px}h2{font:500 25px/1.2 Newsreader,Georgia,serif;margin:36px 0 4px}h3{font-size:19px;line-height:1.3;margin:0}p{margin:6px 0}.m{color:#6b4f5c;font-size:16px}
+.o{border:1px solid #d9c9d0;border-radius:6px;padding:18px;margin:14px 0}.o.w{border:2px solid #3a1b2b}.tag{color:#8a2c0d;font-weight:600}
+a{color:#3a1b2b;text-underline-offset:3px}button{font-family:inherit;font-size:17px;font-weight:600;line-height:1.3;min-height:48px;padding:11px 18px;border-radius:4px;border:1.5px solid #3a1b2b;background:#fff;color:#3a1b2b;cursor:pointer}
+button.g{background:#3a1b2b;color:#fff}button:disabled{opacity:.55;cursor:default}button.l{border:0;padding:6px 0;min-height:44px;text-decoration:underline;text-underline-offset:3px}
+.b{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}label{display:block;font-weight:600;margin-top:14px}
+textarea,select,input[type=file]{width:100%;font-family:inherit;font-size:17px;line-height:1.45;color:inherit;border:1px solid #8d7480;border-radius:4px;padding:11px;margin-top:6px;background:#fff}textarea{min-height:76px}
+:focus-visible{outline:3px solid #f2b441;outline-offset:2px}#k{position:fixed;left:16px;right:16px;bottom:16px;max-width:560px;margin:auto;background:#3a1b2b;color:#fff;padding:14px 18px;border-radius:6px}[hidden]{display:none!important}
+.z label{display:flex;gap:10px;font-weight:400;align-items:flex-start}.z input{width:22px;height:22px;flex:none;margin:2px 0 0}
+</style></head><body>
+<header><div class="in"><h1 id="t">Twoja rekrutacja</h1><p id="p">Wczytuję…</p></div></header>
+<main id="m" aria-live="polite"></main><div id="k" role="status" hidden></div>
+<script>
+const K=<?!= klucz ?>,KONTAKT='<?= kontakt ?>',$=i=>document.getElementById(i);
+const h=(t,a,...d)=>{const e=document.createElement(t);for(const[k,v]of Object.entries(a||{}))k in e?e[k]=v:e.setAttribute(k,v);e.append(...d.flat(9).filter(x=>x!=null&&x!==false));return e};
+const run=(f,...a)=>new Promise((ok,zle)=>google.script.run.withSuccessHandler(ok).withFailureHandler(zle)[f](K,...a));
+let tt;const powiedz=t=>{clearTimeout(tt);$('k').textContent=t;$('k').hidden=false;tt=setTimeout(()=>$('k').hidden=true,7000)};
+const blad=e=>powiedz(String(e&&e.message||e).replace(/^(Uncaught )?(Exception|Error): /,''));
+async function rob(btn,f,po){const all=[...document.querySelectorAll('button')];all.forEach(b=>b.disabled=true);const s=btn.textContent;btn.textContent='Chwila…';try{const w=await f();if(po){powiedz(po);await wczytaj()}return w}catch(e){blad(e)}finally{all.forEach(b=>b.disabled=false);btn.textContent=s}}
+const ile=(n,a,b,c)=>n+' '+(n===1?a:n%10>1&&n%10<5&&(n%100<12||n%100>14)?b:c);
+const dni=d=>{const m=/^(\d{4})-(\d\d)-(\d\d)/.exec(d||'');if(!m)return null;const x=new Date(),y=new Date(+m[1],m[2]-1,+m[3]);return Math.round((y-new Date(x.getFullYear(),x.getMonth(),x.getDate()))/864e5)};
+function glowa(o){const n=dni(o.wygasa);return[h('h3',{},o.stanowisko),h('p',{},[o.firma,o.widelki,o.tryb].filter(Boolean).join(' · ')),n!=null&&h('p',{className:n<4?'tag':'m'},n<0?'Termin już minął, sprawdzam, czy oferta jest aktualna':n===0?'Ostatni dzień na aplikację':'Zostało: '+ile(n,'dzień','dni','dni')),o.opis&&h('p',{},o.opis),o.link&&h('p',{},h('a',{href:o.link,target:'_blank',rel:'noopener'},'Zobacz ogłoszenie'))]}
+function wybor(o){const pw=h('textarea',{id:'n'+o.id,maxLength:500}),nie=h('div',{hidden:true},h('label',{htmlFor:'n'+o.id},'Co nie pasuje? (opcjonalnie, pomaga szukać lepiej)'),pw,h('div',{className:'b'},h('button',{type:'button',className:'g',onclick:e=>rob(e.target,()=>run('panelWybor',o.id,false,pw.value),'Odrzucone.')},'Odrzuć ofertę'),h('button',{type:'button',className:'l',onclick:()=>{nie.hidden=true;b.hidden=false}},'Wróć'))),
+ b=h('div',{className:'b'},h('button',{type:'button',className:'g',onclick:e=>rob(e.target,()=>run('panelWybor',o.id,true,''),'Super, przygotowuję dokumenty.')},'Chcę aplikować'),h('button',{type:'button',onclick:()=>{b.hidden=true;nie.hidden=false;pw.focus()}},'Nie dla mnie'));
+ return h('article',{className:'o'},glowa(o),b,nie)}
+async function plik(btn,f){const w=await rob(btn,()=>run('panelPlik',f.id));if(!w)return;const s=atob(w.dane),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);const url=URL.createObjectURL(new Blob([u],{type:w.typ})),a=h('a',{href:url,download:w.nazwa});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),6e4)}
+const szkic={};
+function zatw(o){const S=szkic[o.id]=szkic[o.id]||{},pola=o.pytania.map((q,i)=>{const id='q'+o.id+i,t=h('textarea',{id,maxLength:3000,value:S[q.nr]??q.odpowiedz,oninput:e=>S[q.nr]=e.target.value});return{q,t,e:[h('label',{htmlFor:id},q.pytanie+(q.wymagane?' *':'')),t]}});
+ const ok=h('input',{type:'checkbox'}),pop=h('textarea',{id:'p'+o.id,maxLength:3000}),pb=h('div',{hidden:true},h('label',{htmlFor:'p'+o.id},'Co poprawić?'),pop,h('div',{className:'b'},h('button',{type:'button',className:'g',onclick:e=>rob(e.target,()=>run('panelPoprawki',o.id,pop.value),'Dzięki, poprawiam.')},'Wyślij uwagi')));
+ return h('article',{className:'o w'},glowa(o),!o.cv&&h('p',{className:'tag'},'Brakuje pliku CV. Napisz do mnie, zanim zatwierdzisz.'),h('div',{className:'b'},[[o.cv,'Pobierz CV'],[o.list,'Pobierz list']].filter(x=>x[0]).map(([f,t])=>h('button',{type:'button',onclick:e=>plik(e.target,f)},t))),
+  pola.length?h('p',{className:'m'},'Te odpowiedzi wpiszę w formularzu firmy. Popraw je, jeśli trzeba.'):null,pola.map(x=>x.e),
+  h('div',{className:'z'},h('label',{},ok,h('span',{},'Znam CV i odpowiedzi, są prawdziwe. Zgadzam się na wysłanie ich do firmy '+o.firma+'.'))),
+  h('div',{className:'b'},h('button',{type:'button',className:'g',onclick:e=>{const brak=pola.find(x=>x.q.wymagane&&!x.t.value.trim());if(brak){powiedz('Odpowiedz na pytania z gwiazdką.');brak.t.focus();return}if(!ok.checked){powiedz('Zaznacz zgodę nad przyciskiem.');ok.focus();return}
+   rob(e.target,()=>run('panelZatwierdz',o.id,Object.fromEntries(pola.map(x=>[x.q.nr,x.t.value])),o.wersja),'Zatwierdzone. Dam znać, gdy aplikacja wyjdzie.')}},'Zatwierdzam wysłanie'),h('button',{type:'button',onclick:()=>{pb.hidden=!pb.hidden;if(!pb.hidden)pop.focus()}},'Mam uwagi')),pb)}
+const ET={'CV wysłane':'Wysłane, czekamy na odpowiedź','Odpowiedź':'Firma odpowiedziała','In Progress':'Rozmowy w toku','Oczekuje na decyzję':'Czekamy na decyzję firmy','Oferta złożona':'Masz ofertę','Zatrudnienie':'Masz tę pracę','Odrzucone':'Firma odmówiła','Rezygnacja':'Rezygnacja','Przygotowuję':'Przygotowuję dokumenty','Zatwierdzone':'Zatwierdzone, czeka na wysłanie'};
+function toku(o,zg){const s=h('select',{id:'s'+o.id},['Wybierz','Zaproszenie na rozmowę','Pytanie od firmy','Odmowa','Oferta pracy','Rezygnuję'].map(x=>h('option',{value:x},x))),t=h('textarea',{id:'w'+o.id,maxLength:3000}),f=h('div',{hidden:true},h('label',{htmlFor:'s'+o.id},'Co się wydarzyło?'),s,h('label',{htmlFor:'w'+o.id},'Wklej treść maila albo napisz, kiedy jest rozmowa'),t,h('div',{className:'b'},h('button',{type:'button',className:'g',onclick:e=>rob(e.target,()=>run('panelZglos',o.id,s.value,t.value),'Dzięki, już to widzę.')},'Wyślij')));
+ return h('article',{className:'o'},h('h3',{},o.stanowisko),h('p',{},o.firma),h('p',{className:'m'},(ET[o.etap]||o.etap)+(o.wyslano?' · wysłano '+o.wyslano:'')+(o.termin?' · termin '+o.termin:'')),zg&&h('button',{type:'button',className:'l',onclick:()=>f.hidden=!f.hidden},'Firma się odezwała?'),zg&&f)}
+function pliki(){const i=h('input',{type:'file',id:'plik',accept:'.pdf,.docx,.jpg,.jpeg,.png'});return[h('h2',{},'Wyślij mi plik'),h('label',{htmlFor:'plik'},'Stare CV, zdjęcie lub certyfikat (PDF, DOCX, JPG, PNG, do 10 MB)'),i,h('div',{className:'b'},h('button',{type:'button',onclick:async e=>{const f=i.files[0],b=e.target;if(!f){powiedz('Najpierw wybierz plik.');return}if(f.size>10485760){powiedz('Plik ma ponad 10 MB.');return}
+ const d=await new Promise((ok,zle)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]);r.onerror=()=>zle(r.error);r.readAsDataURL(f)}).catch(blad);if(d&&await rob(b,()=>run('panelWgraj',f.name,d))){i.value='';powiedz('Mam Twój plik.')}}},'Wyślij plik'))]}
+async function wczytaj(){const d=await run('panelDane'),n=d.wybor.length+d.zatwierdz.length;$('t').textContent='Cześć, '+d.imie;$('p').textContent=n?ile(n,'rzecz czeka','rzeczy czekają','rzeczy czeka')+' na Twoją decyzję.':'Nic nie czeka na Twoją decyzję.';
+ const sek=(t,op,a,f)=>a.length?[h('h2',{},t),op&&h('p',{className:'m'},op),a.map(f)]:[];
+ $('m').replaceChildren(...[sek('Do zatwierdzenia','Nic nie wyślę, dopóki tego nie zatwierdzisz.',d.zatwierdz,zatw),sek('Nowe oferty','Wybierz, na które mam przygotować dokumenty.',d.wybor,wybor),sek('Przygotowuję','',d.przygotowuje,o=>toku(o,false)),sek('W toku','Firmy odpisują na Twój e-mail. Daj mi znać, gdy się odezwą.',d.toku,o=>toku(o,true)),sek('Zakończone','',d.koniec,o=>toku(o,false)),pliki(),h('p',{className:'m'},'Ten link daje dostęp do Twojej rekrutacji, więc nikomu go nie wysyłaj. Kontakt: '+KONTAKT)].flat(9).filter(x=>x))}
+if(!K){$('p').textContent='Otwórz panel linkiem, który ode mnie masz.'}else wczytaj().catch(e=>{$('p').textContent='Nie udało się wczytać panelu.';blad(e)});
+</script></body></html>

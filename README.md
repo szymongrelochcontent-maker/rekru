@@ -1,4 +1,4 @@
-# Asystent rekrutacji (1.1.0)
+# Asystent rekrutacji (1.2.0)
 Wtyczka do Claude, która prowadzi szukanie pracy: znajduje oferty, ocenia dopasowanie, przygotowuje CV i listy, pomaga aplikować, pilnuje statusów i followupów. Do tego pulpit z wszystkimi rekrutacjami na komputer i telefon.
 
 Nic nie wychodzi bez Twojej zgody. Twoje dane zostają w Twoim folderze i na Twoich kontach; w tym repozytorium nie ma niczyich danych.
@@ -31,6 +31,9 @@ Pokazuje etapy, terminy, zapisane oferty i linki do rozmów mailowych. Status zm
 | zobaczyć, co z aplikacjami | „zaktualizuj tracker” |
 | przypomnieć się rekruterom | „przygotuj followupy” (powstają tylko szkice) |
 | zaplanować tydzień | „fokusy” |
+
+## Klient bez Claude
+Możesz prowadzić kogoś, kto nie ma konta Claude. Wypełnia formularz Google, a w panelu na telefonie wybiera oferty, sprawdza CV i zatwierdza każdą aplikację. Napisz: „uruchom panel dla klienta bez Claude”. Panel działa na Twoim koncie Google.
 
 ## Ograniczenia
 - Poczta: tylko Gmail.
